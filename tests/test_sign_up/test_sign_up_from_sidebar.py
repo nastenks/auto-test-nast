@@ -1,132 +1,36 @@
-import time
-from datetime import datetime
+import pytest
+from time import sleep
+
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+from helpers.browser_manager import open_site, accept_cookies
+from helpers.signup import register_via_sidebar
+from helpers.utils import wait_for_page_load
 
-def wait_for_page_load(driver, timeout=10):
-    """
-    Ждем загрузки страницы (ожидание готовности DOM)
-    :param driver: экземпляр WebDriver
-    :param timeout: максимальное время ожидания в секундах
-    """
-    print("Ожидаем загрузки страницы...")
-    time.sleep(1)  # Дополнительная пауза для визуального наблюдения
-    WebDriverWait(driver, timeout).until(
-        lambda d: d.execute_script('return document.readyState') == 'complete'
-    )
-    print("Страница успешно загружена")
-
-
-def generate_test_email():
-    """Генерируем уникальный email для теста"""
-    now = datetime.now()
-    date_part = now.strftime("%d_%b_%Y").lower()
-    time_part = now.strftime("%H.%M.%S")
-    return f"testautonas{date_part}_{time_part}@getnada.com"
-
-
-def test_sign_up_from_sidebar():
-    # Инициализируем драйвер (используем Chrome)
+@pytest.fixture
+def driver():
     driver = webdriver.Chrome()
-    driver.maximize_window()  # Разворачиваем окно на весь экран
+    yield driver
+    driver.quit()
 
+def test_sign_up_from_sidebar(driver):
     try:
-        # 1) Заходим на сайт
-        print("Шаг 1: Переходим на сайт")
-        driver.get("https://frontend-develop.kube.artforintrovert.ru/")
-        time.sleep(1)  # Пауза для визуального наблюдения
-
-        # 2) Ждем загрузки страницы
-        print("Шаг 2: Ожидаем загрузки страницы")
-        wait_for_page_load(driver)
-
-        # 3) Находим баннер куки
-        print("Шаг 3: Ищем баннер куки")
-        cookie_banner = driver.find_element(By.TAG_NAME, "app-cookie-consent")
-
-        # 4) Кликаем на кнопку "Хорошо" в баннере куки
-        print("Шаг 4: Кликаем на кнопку 'Хорошо' в баннере куки")
-        accept_button = cookie_banner.find_element(
-            By.XPATH, 
-            ".//button[contains(@data-translate-id, 'COOKIE_CONSENT/BUTTON')]"
-        )
-        accept_button.click()
-        print("Клик на кнопку 'Хорошо' выполнен")
+        # 1-2. Открытие сайта
+        open_site(driver, "https://frontend-develop.kube.artforintrovert.ru/")
         
-        # Ждем пока баннер куки скроется
-        WebDriverWait(driver, 10).until(
-            EC.invisibility_of_element_located((By.TAG_NAME, "app-cookie-consent"))
-        )
-        time.sleep(1)
+        # 3-4. Куки
+        accept_cookies(driver)
+        
+        # 5-11. Регистрация
+        register_via_sidebar(driver)
 
-        # 5) Находим и кликаем "Разблокировать лекции" в сайдбаре
-        print("Шаг 5: Ищем кнопку 'Разблокировать лекции' в сайдбаре")
-        sidebar_menu = WebDriverWait(driver, 10).until(
-            EC.presence_of_element_located((By.TAG_NAME, "app-side-menu"))
-        )
-        unlock_button = sidebar_menu.find_element(
-            By.XPATH,
-            ".//*[contains(text(), 'Разблокировать лекции')]"
-        )
-        unlock_button.click()
-        print("Клик на 'Разблокировать лекции' выполнен")
-        time.sleep(1)
-
-        # 6) Ждем открытия модального окна регистрации
-        print("Шаг 6: Ожидаем открытия модального окна регистрации")
-        WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.TAG_NAME, "app-sign"))
-        )
-        print("Модальное окно регистрации открыто")
-        time.sleep(1)
-
-        # 7) Генерируем и вводим email
-        print("Шаг 7: Генерируем и вводим email")
-        test_email = generate_test_email()
-        email_input = driver.find_element(
-            By.XPATH,
-            "//input[@type='text' and contains(@class, 'input')]"
-        )
-        email_input.send_keys(test_email)
-        print(f"Email введен: {test_email}")
-
-        # 8) Вводим пароль
-        print("Шаг 8: Вводим пароль")
-        password_input = driver.find_element(
-            By.XPATH,
-            "//input[@type='password' and contains(@class, 'input')]"
-        )
-        password_input.send_keys("1111111")
-        print("Пароль введен")
-        time.sleep(1)
-
-        # 9) Нажимаем кнопку "Зарегистрироваться"
-        print("Шаг 9: Нажимаем кнопку 'Зарегистрироваться'")
-        submit_button = WebDriverWait(driver, 10).until(
-            EC.element_to_be_clickable((
-                By.XPATH,
-                "//button//span[contains(text(), 'Зарегистрироваться')]"
-            ))
-        )
-        submit_button.click()
-        print("Клик на кнопку 'Зарегистрироваться' выполнен")
-        time.sleep(1)
-
-        # 10) Ждем загрузки страницы после регистрации
-        print("Шаг 10: Ожидаем загрузки страницы после регистрации")
-        wait_for_page_load(driver)
-        time.sleep(1)
-
-        # 11) Ждем открытия финансового модуля
-        print("Шаг 11: Ожидаем открытия финансового модуля")
         finance_module = WebDriverWait(driver, 10).until(
             EC.visibility_of_element_located((By.TAG_NAME, "app-finances"))
         )
-        print(" - Финансовый модуль открыт")
-
+        
         # 12) Проверяем блок подписки
         print("Шаг 12: Проверяем блок app-subscription-pay")
         subscription_pay = finance_module.find_element(By.TAG_NAME, "app-subscription-pay")
@@ -177,7 +81,7 @@ def test_sign_up_from_sidebar():
             print("Продолжаем тест с найденным количеством тарифов")
         else:
             print(" - Количество тарифов соответствует ожидаемому (3)")
-        time.sleep(1)
+        sleep(1)
 
         # 16) Проверяем тексты тарифов
         print("Шаг 16: Проверяем тексты тарифов")
@@ -230,7 +134,7 @@ def test_sign_up_from_sidebar():
             second_tariff = tariff_blocks[1]  # Второй тариф (индекс 1)
             second_tariff.click()
             print(" - Клик по второму тарифу выполнен")
-            time.sleep(2)  # Даем время для применения изменений
+            sleep(2)  # Даем время для применения изменений
             
             # Проверяем, что второй тариф теперь выбран
             selected_tariff = tariffs.find_element(By.CSS_SELECTOR, "div.tariff.selected")
@@ -262,7 +166,7 @@ def test_sign_up_from_sidebar():
                 element = selected_tariff.find_element(By.XPATH, xpath)
                 print(f" - Найден элемент: '{text}' -> '{element.text}'")
             
-            time.sleep(1)
+            sleep(1)
             
         except Exception as e:
             print(f"\033[31mОшибка при проверке переключения тарифов: {str(e)}\033[0m")
@@ -274,7 +178,7 @@ def test_sign_up_from_sidebar():
             third_tariff = tariff_blocks[2]  # Третий тариф (индекс 2)
             third_tariff.click()
             print(" - Клик по третьему тарифу выполнен")
-            time.sleep(2)  # Даем время для применения изменений
+            sleep(2)  # Даем время для применения изменений
             
             # Проверяем, что третий тариф теперь выбран
             selected_tariff = tariffs.find_element(By.CSS_SELECTOR, "div.tariff.selected")
@@ -307,7 +211,7 @@ def test_sign_up_from_sidebar():
                 element = selected_tariff.find_element(By.XPATH, xpath)
                 print(f" - Найден элемент: '{text}' -> '{element.text}'")
             
-            time.sleep(1)
+            sleep(1)
         except Exception as e:
             print(f"\033[31mОшибка при проверке переключения на третий тариф: {str(e)}\033[0m")
             raise
@@ -323,14 +227,14 @@ def test_sign_up_from_sidebar():
             )
             close_button.click()
             print(" - Кнопка закрытия модального окна найдена и нажата")
-            time.sleep(1)
+            sleep(1)
             
             # Проверяем, что модальное окно закрылось
             WebDriverWait(driver, 10).until(
                 EC.invisibility_of_element_located((By.TAG_NAME, "app-sign"))
             )
             print(" - Модальное окно успешно закрыто")
-            time.sleep(1)
+            sleep(1)
         except Exception as e:
             print(f"\033[31mОшибка при закрытии модального окна: {str(e)}\033[0m")
             raise
@@ -346,12 +250,12 @@ def test_sign_up_from_sidebar():
             )
             profile_button.click()
             print(" - Кнопка профиля найдена и нажата")
-            time.sleep(1)
+            sleep(1)
             
             # Ждем загрузки страницы профиля
             wait_for_page_load(driver)
             print(" - Страница профиля загружена")
-            time.sleep(4)
+            sleep(4)
         except Exception as e:
             print(f"\033[31mОшибка при переходе в профиль: {str(e)}\033[0m")
             raise
@@ -390,7 +294,7 @@ def test_sign_up_from_sidebar():
                 element = profile_card.find_element(By.XPATH, xpath)
                 print(f" - {element_name} найден: '{element.text}'")
             
-            time.sleep(1)
+            sleep(1)
         except Exception as e:
             print(f"\033[31mОшибка при проверке карточки профиля: {str(e)}\033[0m")
             raise

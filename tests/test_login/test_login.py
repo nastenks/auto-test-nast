@@ -1,110 +1,29 @@
-import time
+import pytest
+
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+from helpers.browser_manager import open_site, accept_cookies
+from helpers.login import login_via_topbar
 
-def wait_for_page_load(driver, timeout=10):
-    """
-    Ждем загрузки страницы (ожидание готовности DOM)
-    :param driver: экземпляр WebDriver
-    :param timeout: максимальное время ожидания в секундах
-    """
-    print("Ожидаем загрузки страницы...")
-    time.sleep(1)  # Дополнительная пауза для визуального наблюдения
-    WebDriverWait(driver, timeout).until(
-        lambda d: d.execute_script('return document.readyState') == 'complete'
-    )
-    print("Страница успешно загружена")
-
-
-def test_login():
-    # Инициализируем драйвер (используем Chrome)
+@pytest.fixture
+def driver():
     driver = webdriver.Chrome()
-    driver.maximize_window()  # Разворачиваем окно на весь экран
+    yield driver
+    driver.quit()
 
+def test_login(driver):
     try:
-        # 1) Заходим на сайт
-        print("Шаг 1: Переходим на сайт")
-        driver.get("https://frontend-develop.kube.artforintrovert.ru/")
-        time.sleep(1)  # Пауза для визуального наблюдения
+        # 1-2. Открытие сайта
+        open_site(driver, "https://frontend-develop.kube.artforintrovert.ru/")
 
-        # 2) Ждем загрузки страницы
-        print("Шаг 2: Ожидаем загрузки страницы")
-        wait_for_page_load(driver)
+        # 3-4. Куки
+        accept_cookies(driver)
 
-        # 3) Находим баннер куки
-        print("Шаг 3: Ищем баннер куки")
-        cookie_banner = driver.find_element(By.TAG_NAME, "app-cookie-consent")
-
-        # 4) Кликаем на кнопку "Хорошо" в баннере куки
-        print("Шаг 4: Кликаем на кнопку 'Хорошо' в баннере куки")
-        accept_button = cookie_banner.find_element(
-            By.XPATH, 
-            ".//button[contains(@data-translate-id, 'COOKIE_CONSENT/BUTTON')]"
-        )
-        accept_button.click()
-        print("Клик на кнопку 'Хорошо' выполнен")
-        
-        # Ждем пока баннер куки скроется
-        WebDriverWait(driver, 10).until(
-            EC.invisibility_of_element_located((By.TAG_NAME, "app-cookie-consent"))
-        )
-        time.sleep(1)
-
-        # 5) Кликаем на кнопку "Войти" в шапке сайта
-        print("Шаг 5: Кликаем на кнопку 'Войти'")
-        login_button = driver.find_element(
-            By.XPATH,
-            "//button//span[contains(@data-translate-id, 'MAIN_HEADER/LOG_IN')]"
-        )
-        login_button.click()
-        print("Клик на кнопку 'Войти' выполнен")
-
-        # 6) Ждем открытия модального окна авторизации
-        print("Шаг 6: Ожидаем открытия модального окна авторизации")
-        WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.TAG_NAME, "app-sign"))
-        )
-        print("Модальное окно авторизации открыто")
-        time.sleep(1)
-
-        # 7) Вводим email в поле ввода
-        print("Шаг 7: Вводим email")
-        email_input = driver.find_element(
-            By.XPATH,
-            "//input[@type='text' and contains(@class, 'input')]"
-        )
-        email_input.send_keys("nastest@getnada.com")
-        print("Email введен")
-
-        # 8) Вводим пароль в поле ввода
-        print("Шаг 8: Вводим пароль")
-        password_input = driver.find_element(
-            By.XPATH,
-            "//input[@type='password' and contains(@class, 'input')]"
-        )
-        password_input.send_keys("1111111")
-        print("Пароль введен")
-        time.sleep(1)
-
-        # 9) Нажимаем кнопку "Войти" в форме авторизации
-        print("Шаг 9: Нажимаем кнопку 'Войти' в форме")
-        submit_button = WebDriverWait(driver, 10).until(
-            EC.element_to_be_clickable((
-                By.XPATH,
-                "//button//span[contains(@data-translate-id, 'AUTH/SIGN_IN/BUTTON')]"
-            ))
-        )
-        submit_button.click()
-        print("Клик на кнопку 'Войти' в форме выполнен")
-        time.sleep(1)
-
-        # 10) Ждем загрузки страницы после авторизации
-        print("Шаг 10: Ожидаем загрузки страницы после авторизации")
-        wait_for_page_load(driver)
-        time.sleep(1)
+        # 5-10. Авторизация
+        login_via_topbar(driver, email="nastest@getnada.com", password="1111111")
 
         # 11) Проверяем наличие баннера app-sammagonka-banner-main-page
         print("Шаг 11: Ищем баннер app-sammagonka-banner-main-page")
