@@ -17,7 +17,7 @@ def driver():
     yield driver
     driver.quit()
 
-def test_sign_up_from_sidebar(driver):
+def test_subscription_from_sidebar(driver):
     try:
         # 1-2. Открытие сайта
         open_site(driver, "https://frontend-develop.kube.artforintrovert.ru/")
@@ -174,4 +174,4 @@ def test_sign_up_from_sidebar(driver):
         driver.quit()
 
 if __name__ == "__main__":
-    test_sign_up_from_sidebar()
+    test_subscription_from_sidebar()
