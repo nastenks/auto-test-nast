@@ -8,7 +8,6 @@ from selenium.webdriver.support import expected_conditions as EC
 
 from helpers.browser_manager import open_site, accept_cookies
 from helpers.signup import register_via_sidebar
-from helpers.utils import wait_for_page_load
 from helpers.onboarding.onboarding import run_pre_onboarding
 
 @pytest.fixture
@@ -20,7 +19,7 @@ def driver():
 def test_subscription_from_sidebar(driver):
     try:
         # 1-2. Открытие сайта
-        open_site(driver, "https://frontend-develop.kube.artforintrovert.ru/")
+        open_site(driver)
         
         # 3-4. Куки
         accept_cookies(driver)
@@ -76,7 +75,7 @@ def test_subscription_from_sidebar(driver):
         # 15) Вводим номер карты
         print("Шаг 15: Вводим номер карты")
         card_number_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-number input")
-        card_number_input.send_keys("4000000000003055")
+        card_number_input.send_keys("4111111111111111")
         print(" - Номер карты введен")
         sleep(1)  # Пауза для визуального отслеживания
 

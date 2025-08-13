@@ -216,13 +216,12 @@ def _complete_survey_randomly(driver, survey_modal, answer_items, has_other_opti
         assert "state-default" in next_button.get_attribute("class"), "Кнопка должна быть активной перед нажатием"
         next_button.click()
         print(f" - Кнопка '{NEXT_BUTTON_TEXT}' нажата")
-        sleep(1)
         
         print("Шаг 9: Ожидаем закрытия модалки")
         if not _wait_for_modal_close(driver, current_heading):
             raise Exception("Не удалось подтвердить закрытие модалки опросника")
         print(" - Опросник закрыт")
-        sleep(1)
+
     except Exception as e:
         print(f"Ошибка при завершении опроса: {str(e)}")
         raise
