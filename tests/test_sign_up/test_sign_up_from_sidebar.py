@@ -19,7 +19,7 @@ def driver():
 def test_sign_up_from_sidebar(driver):
     try:
         # 1-2. Открытие сайта
-        open_site(driver, "https://frontend-develop.kube.artforintrovert.ru/")
+        open_site(driver)
         
         # 3-4. Куки
         accept_cookies(driver)
