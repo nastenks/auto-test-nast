@@ -73,15 +73,10 @@ def test_login(browser):
     success_story = intensives_wrapper.find_element(By.TAG_NAME, "app-success-story")
     print("Блок app-success-story найден")
 
-    # 21) Проверяем наличие футера (необязательный, может отсутствовать на некоторых страницах)
+    # 21) Проверяем наличие футера
     print("Шаг 21: Проверяем наличие app-main-footer")
-    try:
-        footer = WebDriverWait(driver, 5).until(
-            EC.presence_of_element_located((By.TAG_NAME, "app-main-footer"))
-        )
-        print(" - Футер найден")
-    except Exception:
-        print("\u001b[33mПредупреждение: футер app-main-footer не найден, продолжаем\u001b[0m")
+    footer = driver.find_element(By.TAG_NAME, "app-main-footer")
+    print(" - Футер найден")
 
     # 22) Проверяем наличие хедера
     print("Шаг 22: Проверяем наличие app-header")

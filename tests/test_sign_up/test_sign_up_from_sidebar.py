@@ -5,7 +5,6 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
 
 from helpers.browser_manager import open_site, accept_cookies
 from helpers.signup import register_via_sidebar
@@ -309,41 +308,38 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке баннера sammagonka: {str(e)}\033[0m")
         raise
 
-    # 25) Проверяем баннер достижений (опционально)
+    # 25) Проверяем баннер достижений
     print("Шаг 25: Проверяем баннер достижений")
-    achievements_banner = None
     try:
-        achievements_banner = WebDriverWait(driver, 5).until(
+        achievements_banner = WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.TAG_NAME, "app-achievements-banner"))
         )
         print(" - Баннер app-achievements-banner найден")
+        
         achievements_span = achievements_banner.find_element(By.XPATH, ".//span[contains(text(), 'Достижения')]")
         print(f" - Найден спан 'Достижения': '{achievements_span.text}'")
-    except TimeoutException:
-        print("\u001b[33mПредупреждение: баннер достижений отсутствует, пропускаем проверки по нему\u001b[0m")
-        achievements_banner = None
-    except Exception as e:
-        print(f"\033[31mПредупреждение: ошибка при проверке баннера достижений: {str(e)} (продолжаем)\033[0m")
-        achievements_banner = None
 
-    # 26) Проверяем swiper с достижениями (если баннер есть)
+    except Exception as e:
+        print(f"\033[31mОшибка при проверке баннера достижений: {str(e)}\033[0m")
+        raise
+
+    # 26) Проверяем swiper с достижениями
     print("Шаг 26: Проверяем swiper с достижениями")
-    if achievements_banner is not None:
-        try:
-            swiper_container = achievements_banner.find_element(By.CSS_SELECTOR, ".swiper-container")
-            print(" - Swiper-container найден")
-            
-            slides = swiper_container.find_elements(By.CSS_SELECTOR, ".swiper-slide")
-            print(f" - Найдено {len(slides)} слайдов")
-            
-            if len(slides) != 10:
-                print(f"\033[33mПредупреждение: ожидалось 10 слайдов, найдено {len(slides)}\033[0m")
-            else:
-                print(" - Количество слайдов соответствует ожидаемому (10)")
-        except Exception as e:
-            print(f"\033[31mПредупреждение: ошибка при проверке swiper: {str(e)} (продолжаем)\033[0m")
-    else:
-        print(" - Swiper проверки пропущены, т.к. баннер достижений отсутствует")
+    try:
+        swiper_container = achievements_banner.find_element(By.CSS_SELECTOR, ".swiper-container")
+        print(" - Swiper-container найден")
+        
+        slides = swiper_container.find_elements(By.CSS_SELECTOR, ".swiper-slide")
+        print(f" - Найдено {len(slides)} слайдов")
+        
+        if len(slides) != 10:
+            print(f"\033[33mПредупреждение: ожидалось 10 слайдов, найдено {len(slides)}\033[0m")
+        else:
+            print(" - Количество слайдов соответствует ожидаемому (10)")
+
+    except Exception as e:
+        print(f"\033[31mОшибка при проверке swiper: {str(e)}\033[0m")
+        raise
 
     # 27) Проверяем блок статуса подписки
     print("Шаг 27: Проверяем блок статуса подписки")

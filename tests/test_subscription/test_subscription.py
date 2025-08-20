@@ -9,8 +9,11 @@ from selenium.webdriver.support import expected_conditions as EC
 from helpers.browser_manager import open_site, accept_cookies
 from helpers.signup import register_via_sidebar
 from helpers.onboarding.onboarding import run_pre_onboarding
+from tests.data.cards import get_card, keys
+from helpers.finances.tariffs_ru import select_random_tariff
 
-def test_subscription_from_sidebar(browser):
+@pytest.mark.parametrize("card_key", keys(), ids=lambda k: k)
+def test_subscription_from_sidebar(browser, card_key, tariff_seed):
     driver = browser
     # 1-2. Открытие сайта
     open_site(driver)
@@ -30,13 +33,7 @@ def test_subscription_from_sidebar(browser):
     subscription_pay = finance_module.find_element(By.TAG_NAME, "app-subscription-pay")
     print(" - Блок подписки найден")
 
-    tariff_blocks = WebDriverWait(driver, 10).until(
-        EC.presence_of_all_elements_located((
-            By.CSS_SELECTOR, 
-            "app-subscription-pay-tariffs div.tariff"
-        ))
-    )
-    sleep(2)
+    # Тарифы будут выбраны через хелпер случайным образом
 
     # Проверяем заголовок
     print("Проверяем заголовок")
@@ -46,17 +43,11 @@ def test_subscription_from_sidebar(browser):
     )
     print(f" - Заголовок найден: '{title_span.text}'")
 
-    # 13) Кликаем на второй тариф (3 месяца)
-    print("Шаг 13: Кликаем на второй тариф (3 месяца)")
-    try:
-        second_tariff = tariff_blocks[1]  # Второй тариф (индекс 1)
-        second_tariff.click()
-        print(" - Клик по второму тарифу выполнен")
-        sleep(2)  # Даем время для применения изменений
-        
-    except Exception as e:
-        print(f"\033[31mОшибка при проверке переключения тарифов: {str(e)}\033[0m")
-        raise
+    # 13) Выбираем случайный тариф
+    print("Шаг 13: Выбираем случайный тариф")
+    selected = select_random_tariff(driver, seed=tariff_seed)
+    print(f" - Выбран тариф: index={selected['index']}, text='{selected['text'].strip()}' (seed={tariff_seed})")
+    sleep(2)
 
     # 14) Находим блок app-card-input внутри app-subscription-pay
     print("Шаг 14: Находим блок ввода карты")
@@ -66,10 +57,14 @@ def test_subscription_from_sidebar(browser):
     print(" - Блок ввода карты найден")
     sleep(1)  # Пауза для визуального отслеживания
 
+    # Выбираем тестовую карту по ключу из параметра
+    card = get_card(card_key)
+    print(f"Используем карту: {card_key} -> {card['number']}")
+
     # 15) Вводим номер карты
     print("Шаг 15: Вводим номер карты")
     card_number_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-number input")
-    card_number_input.send_keys("4111111111111111")
+    card_number_input.send_keys(card["number"])
     print(" - Номер карты введен")
     sleep(1)  # Пауза для визуального отслеживания
 
@@ -94,7 +89,7 @@ def test_subscription_from_sidebar(browser):
     )
     subscribe_button.click()
     print(" - Кнопка 'Подключить подписку' нажата")
-    sleep(6)  # Ждем обработки платежа
+    sleep(3)  # Ждем обработки платежа
 
                 # ПОКА ТУТ БАГ НА ПРОДЕ((( который пропустили, потому что мои тесты не были готовы( 
 
