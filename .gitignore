@@ -16,6 +16,9 @@ venv/
 *.sln
 *.sw?
 
+# Тестовые артефакты
+screenshots/
+
 # Системные файлы
 .DS_Store
 Thumbs.db

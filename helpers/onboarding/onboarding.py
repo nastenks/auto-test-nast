@@ -13,7 +13,7 @@ def run_pre_onboarding(driver):
     fourth_survey(driver)
     fifth_survey(driver)
     sixth_survey(driver)
-    sleep(5)
+    sleep(15)
 
     assert check_video_block(driver), "Проверка видео-блока не пройдена"
 

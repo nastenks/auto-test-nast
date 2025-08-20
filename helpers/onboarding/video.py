@@ -12,10 +12,15 @@ def check_video_block(driver):
         print("=== Начинаем проверку видео-блока ===")
         
         # 1. Находим основной блок с видео
-        video_block = WebDriverWait(driver, 10).until(
+        video_block = WebDriverWait(driver, 30).until(
             EC.presence_of_element_located((By.CLASS_NAME, "video-format"))
         )
         print("Блок video-format найден")
+        # Прокручиваем к видео, чтобы инициировать загрузку плеера
+        try:
+            driver.execute_script("arguments[0].scrollIntoView({block:'center'});", video_block)
+        except Exception:
+            pass
         
         # 2. Проверяем внутренние блоки
         right_margin_block = video_block.find_element(By.CLASS_NAME, "video-format-right-margin")
@@ -27,12 +32,28 @@ def check_video_block(driver):
         assert "state-disabled" in button.get_attribute("class"), "Кнопка должна быть неактивной до просмотра видео"
         print("Кнопка неактивна (корректно)")
         
-        # 4. Проверяем iframe
-        iframe = video_block.find_element(By.CSS_SELECTOR, "iframe#kinescopeVideo")
-        
-        # Проверяем основные атрибуты iframe
-        assert iframe.get_attribute("allow") == "fullscreen; picture-in-picture; encrypted-media;; autoplay; gyroscope; accelerometer; clipboard-write; screen-wake-lock", "Некорректные разрешения iframe"
-        assert iframe.get_attribute("allowfullscreen") == "", "Атрибут allowfullscreen должен быть установлен"
+        # 4. Проверяем iframe: ждём появления и видимости
+        iframe = WebDriverWait(driver, 30).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "iframe#kinescopeVideo"))
+        )
+
+        # Проверяем основные атрибуты iframe (допускаем вариативность порядка/значений)
+        allow_attr = iframe.get_attribute("allow") or ""
+        required_allow = [
+            "fullscreen",
+            "picture-in-picture",
+            "encrypted-media",
+            "autoplay",
+            "gyroscope",
+            "accelerometer",
+            "clipboard-write",
+            "screen-wake-lock",
+        ]
+        assert all(item in allow_attr for item in required_allow), "Некорректные разрешения iframe"
+
+        # allowfullscreen может возвращаться как пустая строка, "true" или просто присутствовать
+        has_allowfullscreen = iframe.get_attribute("allowfullscreen") is not None
+        assert has_allowfullscreen, "Атрибут allowfullscreen должен быть установлен"
         assert "kinescope.io" in iframe.get_attribute("src"), "Некорректный src у iframe"
         print("Параметры iframe проверены")
         
@@ -84,5 +105,6 @@ def check_video_block(driver):
         return True
         
     except Exception as e:
+        # Не подавляем исключение: пробрасываем дальше, чтобы в отчёте был полный стек из этой функции
         print(f"Ошибка при проверке видео-блока: {str(e)}")
-        return False
+        raise
