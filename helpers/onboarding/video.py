@@ -29,10 +29,24 @@ def check_video_block(driver):
         
         # 4. Проверяем iframe
         iframe = video_block.find_element(By.CSS_SELECTOR, "iframe#kinescopeVideo")
-        
-        # Проверяем основные атрибуты iframe
-        assert iframe.get_attribute("allow") == "fullscreen; picture-in-picture; encrypted-media;; autoplay; gyroscope; accelerometer; clipboard-write; screen-wake-lock", "Некорректные разрешения iframe"
-        assert iframe.get_attribute("allowfullscreen") == "", "Атрибут allowfullscreen должен быть установлен"
+
+        # Проверяем основные атрибуты iframe (допускаем вариативность порядка/значений)
+        allow_attr = iframe.get_attribute("allow") or ""
+        required_allow = [
+            "fullscreen",
+            "picture-in-picture",
+            "encrypted-media",
+            "autoplay",
+            "gyroscope",
+            "accelerometer",
+            "clipboard-write",
+            "screen-wake-lock",
+        ]
+        assert all(item in allow_attr for item in required_allow), "Некорректные разрешения iframe"
+
+        # allowfullscreen может возвращаться как пустая строка, "true" или просто присутствовать
+        has_allowfullscreen = iframe.get_attribute("allowfullscreen") is not None
+        assert has_allowfullscreen, "Атрибут allowfullscreen должен быть установлен"
         assert "kinescope.io" in iframe.get_attribute("src"), "Некорректный src у iframe"
         print("Параметры iframe проверены")
         

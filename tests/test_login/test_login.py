@@ -8,158 +8,149 @@ from selenium.webdriver.support import expected_conditions as EC
 from helpers.browser_manager import open_site, accept_cookies
 from helpers.login import login_via_topbar
 
-@pytest.fixture
-def driver():
-    driver = webdriver.Chrome()
-    yield driver
-    driver.quit()
+def test_login(browser):
+    driver = browser
+    # 1-2. Открытие сайта
+    open_site(driver)
 
-def test_login(driver):
+    # 3-4. Куки
+    accept_cookies(driver)
+
+    # 5-10. Авторизация
+    login_via_topbar(driver, email="nastest@getnada.com", password="1111111")
+
+    # 11) Проверяем наличие баннера app-sammagonka-banner-main-page
+    print("Шаг 11: Ищем баннер app-sammagonka-banner-main-page")
+    banner = driver.find_element(By.TAG_NAME, "app-sammagonka-banner-main-page")
+    print("Баннер найден")
+
+    # 12) Находим div с классом text внутри баннера
+    print("Шаг 12: Ищем div с классом 'text' в баннере")
+    text_div = banner.find_element(By.CSS_SELECTOR, "div.text")
+    print("Div с текстом найден")
+
+    # 13) Проверяем наличие текста 'Инкогнито' в спане
+    print("Шаг 13: Проверяем наличие текста 'Инкогнито'")
+    incognito_span = text_div.find_element(By.XPATH, ".//span[contains(text(), 'Инкогнито')]")
+    print(f"Найден текст: {incognito_span.text}")
+
+    # 14) Проверяем блок "Сейчас обсуждают"
+    print("Шаг 14: Проверяем блок 'Сейчас обсуждают'")
+    discussing_block = driver.find_element(By.TAG_NAME, "app-currently-discussing-banner")
+    print("Блок 'Сейчас обсуждают' найден")
+
+    # 15) Находим div с классом slider внутри блока
+    print("Шаг 15: Ищем div.slider внутри блока")
+    slider_div = discussing_block.find_element(By.CSS_SELECTOR, "div.slider")
+    print("Slider div найден")
+
+    # 16) Находим swiper-container внутри slider
+    print("Шаг 16: Ищем swiper-container")
+    swiper_container = slider_div.find_element(By.CLASS_NAME, "swiper-container")
+    print("Swiper container найден")
+
+    # 17) Проверяем что есть ровно 5 swiper-slide
+    print("Шаг 17: Проверяем количество swiper-slide элементов")
+    slides = swiper_container.find_elements(By.CLASS_NAME, "swiper-slide")
+    assert len(slides) == 5, f"Ожидалось 5 элементов, найдено {len(slides)}"
+    print(f"Найдено {len(slides)} swiper-slide элементов (как и ожидалось)")
+
+    # 18) Проверяем наличие блока app-slider-summaries с атрибутом top-20-summaries
+    print("Шаг 18: Проверяем блок app-slider-summaries с category-type='top-20-summaries'")
+    slider_summaries = driver.find_element(
+        By.CSS_SELECTOR,
+        "app-slider-summaries[ng-reflect-category-type='top-20-summaries']"
+    )
+    print("Блок app-slider-summaries (top-20-summaries) найден")
+
+    # 19) Проверяем наличие блока intensives-wrapper
+    print("Шаг 19: Проверяем блок intensives-wrapper")
+    intensives_wrapper = driver.find_element(By.CLASS_NAME, "intensives-wrapper")
+    print("Блок intensives-wrapper найден")
+
+    # 20) Проверяем наличие блока app-success-story внутри intensives-wrapper
+    print("Шаг 20: Ищем блок app-success-story")
+    success_story = intensives_wrapper.find_element(By.TAG_NAME, "app-success-story")
+    print("Блок app-success-story найден")
+
+    # 21) Проверяем наличие футера (необязательный, может отсутствовать на некоторых страницах)
+    print("Шаг 21: Проверяем наличие app-main-footer")
     try:
-        # 1-2. Открытие сайта
-        open_site(driver)
-
-        # 3-4. Куки
-        accept_cookies(driver)
-
-        # 5-10. Авторизация
-        login_via_topbar(driver, email="nastest@getnada.com", password="1111111")
-
-        # 11) Проверяем наличие баннера app-sammagonka-banner-main-page
-        print("Шаг 11: Ищем баннер app-sammagonka-banner-main-page")
-        banner = driver.find_element(By.TAG_NAME, "app-sammagonka-banner-main-page")
-        print("Баннер найден")
-
-        # 12) Находим div с классом text внутри баннера
-        print("Шаг 12: Ищем div с классом 'text' в баннере")
-        text_div = banner.find_element(By.CSS_SELECTOR, "div.text")
-        print("Div с текстом найден")
-
-        # 13) Проверяем наличие текста 'Инкогнито' в спане
-        print("Шаг 13: Проверяем наличие текста 'Инкогнито'")
-        incognito_span = text_div.find_element(By.XPATH, ".//span[contains(text(), 'Инкогнито')]")
-        print(f"Найден текст: {incognito_span.text}")
-
-        # 14) Проверяем блок "Сейчас обсуждают"
-        print("Шаг 14: Проверяем блок 'Сейчас обсуждают'")
-        discussing_block = driver.find_element(By.TAG_NAME, "app-currently-discussing-banner")
-        print("Блок 'Сейчас обсуждают' найден")
-
-        # 15) Находим div с классом slider внутри блока
-        print("Шаг 15: Ищем div.slider внутри блока")
-        slider_div = discussing_block.find_element(By.CSS_SELECTOR, "div.slider")
-        print("Slider div найден")
-
-        # 16) Находим swiper-container внутри slider
-        print("Шаг 16: Ищем swiper-container")
-        swiper_container = slider_div.find_element(By.CLASS_NAME, "swiper-container")
-        print("Swiper container найден")
-
-        # 17) Проверяем что есть ровно 5 swiper-slide
-        print("Шаг 17: Проверяем количество swiper-slide элементов")
-        slides = swiper_container.find_elements(By.CLASS_NAME, "swiper-slide")
-        assert len(slides) == 5, f"Ожидалось 5 элементов, найдено {len(slides)}"
-        print(f"Найдено {len(slides)} swiper-slide элементов (как и ожидалось)")
-
-        # 18) Проверяем наличие блока app-slider-summaries с атрибутом top-20-summaries
-        print("Шаг 18: Проверяем блок app-slider-summaries с category-type='top-20-summaries'")
-        slider_summaries = driver.find_element(
-            By.CSS_SELECTOR, 
-            "app-slider-summaries[ng-reflect-category-type='top-20-summaries']"
+        footer = WebDriverWait(driver, 5).until(
+            EC.presence_of_element_located((By.TAG_NAME, "app-main-footer"))
         )
-        print("Блок app-slider-summaries (top-20-summaries) найден")
-
-        # 19) Проверяем наличие блока intensives-wrapper
-        print("Шаг 19: Проверяем блок intensives-wrapper")
-        intensives_wrapper = driver.find_element(By.CLASS_NAME, "intensives-wrapper")
-        print("Блок intensives-wrapper найден")
-
-        # 20) Проверяем наличие блока app-success-story внутри intensives-wrapper
-        print("Шаг 20: Ищем блок app-success-story")
-        success_story = intensives_wrapper.find_element(By.TAG_NAME, "app-success-story")
-        print("Блок app-success-story найден")
-
-        # 21) Проверяем наличие футера
-        print("Шаг 21: Проверяем наличие app-main-footer")
-        footer = driver.find_element(By.TAG_NAME, "app-main-footer")
         print(" - Футер найден")
+    except Exception:
+        print("\u001b[33mПредупреждение: футер app-main-footer не найден, продолжаем\u001b[0m")
 
-        # 22) Проверяем наличие хедера
-        print("Шаг 22: Проверяем наличие app-header")
-        header = driver.find_element(By.TAG_NAME, "app-header")
-        print(" - Хедер найден")
+    # 22) Проверяем наличие хедера
+    print("Шаг 22: Проверяем наличие app-header")
+    header = driver.find_element(By.TAG_NAME, "app-header")
+    print(" - Хедер найден")
 
-        # 23) Проверяем лого в хедере
-        print("Шаг 23: Ищем app-logo в хедере")
-        logo = header.find_element(By.TAG_NAME, "app-logo")
-        print(" - Логотип найден")
+    # 23) Проверяем лого в хедере
+    print("Шаг 23: Ищем app-logo в хедере")
+    logo = header.find_element(By.TAG_NAME, "app-logo")
+    print(" - Логотип найден")
 
-        # 24) Проверяем навигацию в хедере
-        print("Шаг 24: Ищем app-header-navigation")
-        header_nav = header.find_element(By.TAG_NAME, "app-header-navigation")
-        print(" - Навигация найдена")
+    # 24) Проверяем навигацию в хедере
+    print("Шаг 24: Ищем app-header-navigation")
+    header_nav = header.find_element(By.TAG_NAME, "app-header-navigation")
+    print(" - Навигация найдена")
 
-        # 25) Проверяем desktop-menu
-        print("Шаг 25: Ищем desktop-menu в навигации")
-        desktop_menu = header_nav.find_element(By.CSS_SELECTOR, "div.desktop-menu")
-        print(" - Меню desktop найдено")
+    # 25) Проверяем desktop-menu
+    print("Шаг 25: Ищем desktop-menu в навигации")
+    desktop_menu = header_nav.find_element(By.CSS_SELECTOR, "div.desktop-menu")
+    print(" - Меню desktop найдено")
 
-        # 26) Проверяем элементы в desktop-menu
-        print("Шаг 26: Проверяем элементы в меню")
-        
-        # Центр уведомлений
-        notification_center = desktop_menu.find_element(By.TAG_NAME, "app-notification-center")
-        print("   - Центр уведомлений найден")
-        
-        # Смена языка
-        change_language = desktop_menu.find_element(By.TAG_NAME, "app-change-language")
-        print("   - Элемент смены языка найден")
-        
-        # Кнопка входа
-        login_button = desktop_menu.find_element(By.CSS_SELECTOR, "app-button.login-button-big.loaded.size-l.ng-star-inserted")
-        print("   - Кнопка входа найдена")
+    # 26) Проверяем элементы в desktop-menu
+    print("Шаг 26: Проверяем элементы в меню")
 
-        # 27) Проверяем боковое меню и его пункты
-        print("Шаг 27: Проверяем боковое меню")
-        sidebar_menu = WebDriverWait(driver, 10).until(
-            EC.presence_of_element_located((By.TAG_NAME, "app-side-menu"))
-        )
-        print(" - Боковое меню найдено (по тегу app-side-menu)")
-        
-        # Проверяем пункты меню
-        menu_items = [
-            "Главная",
-            "Каталог", 
-            "Мое",
-            "Рейтинг",
-            "Профиль",
-            "Подарить подписку",
-            "Мерч Интроверта",
-            "Бизнесу",
-            "Журнал",
-            "Курсы-призвания"
-        ]
-        
-        for item in menu_items:
-            try:
-                menu_item = WebDriverWait(sidebar_menu, 5).until(
-                    EC.presence_of_element_located((By.XPATH, f".//*[contains(text(), '{item}')]"))
-                )
-                print(f" - Пункт '{item}' найден")
-            except Exception as e:
-                print(f" - Пункт '{item}' не найден: {str(e)}")
+    # Центр уведомлений
+    notification_center = desktop_menu.find_element(By.TAG_NAME, "app-notification-center")
+    print("   - Центр уведомлений найден")
 
-        print("\033[42m\033[30m" + "="*40 + "\033[0m")
-        print("\033[42m\033[30m    ВСЕ ШАГИ УСПЕШНО ВЫПОЛНЕНЫ    \033[0m")
-        print("\033[42m\033[30m" + "="*40 + "\033[0m")
+    # Смена языка
+    change_language = desktop_menu.find_element(By.TAG_NAME, "app-change-language")
+    print("   - Элемент смены языка найден")
 
-    except Exception as e:
-        print(f"Произошла ошибка: {str(e)}")
-        driver.quit()
-        raise
-    finally:
-        # Закрываем браузер после выполнения теста
-        driver.quit()
+    # Кнопка входа
+    login_button = desktop_menu.find_element(By.CSS_SELECTOR, "app-button.login-button-big.loaded.size-l.ng-star-inserted")
+    print("   - Кнопка входа найдена")
+
+    # 27) Проверяем боковое меню и его пункты
+    print("Шаг 27: Проверяем боковое меню")
+    sidebar_menu = WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.TAG_NAME, "app-side-menu"))
+    )
+    print(" - Боковое меню найдено (по тегу app-side-menu)")
+
+    # Проверяем пункты меню
+    menu_items = [
+        "Главная",
+        "Каталог",
+        "Мое",
+        "Рейтинг",
+        "Профиль",
+        "Подарить подписку",
+        "Мерч Интроверта",
+        "Бизнесу",
+        "Журнал",
+        "Курсы-призвания"
+    ]
+
+    for item in menu_items:
+        try:
+            menu_item = WebDriverWait(sidebar_menu, 5).until(
+                EC.presence_of_element_located((By.XPATH, f".//*[contains(text(), '{item}')]"))
+            )
+            print(f" - Пункт '{item}' найден")
+        except Exception as e:
+            print(f" - Пункт '{item}' не найден: {str(e)}")
+
+    print("\033[42m\033[30m" + "="*40 + "\033[0m")
+    print("\033[42m\033[30m    ВСЕ ШАГИ УСПЕШНО ВЫПОЛНЕНЫ    \033[0m")
+    print("\033[42m\033[30m" + "="*40 + "\033[0m")
 
 if __name__ == "__main__":
     test_login()

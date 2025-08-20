@@ -10,97 +10,91 @@ from helpers.browser_manager import open_site, accept_cookies
 from helpers.signup import register_via_sidebar
 from helpers.onboarding.onboarding import run_pre_onboarding
 
-@pytest.fixture
-def driver():
-    driver = webdriver.Chrome()
-    yield driver
-    driver.quit()
+def test_subscription_from_sidebar(browser):
+    driver = browser
+    # 1-2. Открытие сайта
+    open_site(driver)
+    
+    # 3-4. Куки
+    accept_cookies(driver)
+    
+    # 5-11. Регистрация
+    register_via_sidebar(driver)
 
-def test_subscription_from_sidebar(driver):
+    finance_module = WebDriverWait(driver, 10).until(
+        EC.visibility_of_element_located((By.TAG_NAME, "app-finances"))
+    )
+    
+    # 12) Проверяем блок подписки
+    print("Шаг 12: Проверяем блок app-subscription-pay")
+    subscription_pay = finance_module.find_element(By.TAG_NAME, "app-subscription-pay")
+    print(" - Блок подписки найден")
+
+    tariff_blocks = WebDriverWait(driver, 10).until(
+        EC.presence_of_all_elements_located((
+            By.CSS_SELECTOR, 
+            "app-subscription-pay-tariffs div.tariff"
+        ))
+    )
+    sleep(2)
+
+    # Проверяем заголовок
+    print("Проверяем заголовок")
+    title_span = subscription_pay.find_element(
+        By.XPATH,
+        ".//span[contains(text(), 'Лекции Интроверта доступны по подписке')]"
+    )
+    print(f" - Заголовок найден: '{title_span.text}'")
+
+    # 13) Кликаем на второй тариф (3 месяца)
+    print("Шаг 13: Кликаем на второй тариф (3 месяца)")
     try:
-        # 1-2. Открытие сайта
-        open_site(driver)
+        second_tariff = tariff_blocks[1]  # Второй тариф (индекс 1)
+        second_tariff.click()
+        print(" - Клик по второму тарифу выполнен")
+        sleep(2)  # Даем время для применения изменений
         
-        # 3-4. Куки
-        accept_cookies(driver)
-        
-        # 5-11. Регистрация
-        register_via_sidebar(driver)
+    except Exception as e:
+        print(f"\033[31mОшибка при проверке переключения тарифов: {str(e)}\033[0m")
+        raise
 
-        finance_module = WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.TAG_NAME, "app-finances"))
-        )
-        
-        # 12) Проверяем блок подписки
-        print("Шаг 12: Проверяем блок app-subscription-pay")
-        subscription_pay = finance_module.find_element(By.TAG_NAME, "app-subscription-pay")
-        print(" - Блок подписки найден")
+    # 14) Находим блок app-card-input внутри app-subscription-pay
+    print("Шаг 14: Находим блок ввода карты")
+    card_input_block = WebDriverWait(driver, 10).until(
+        EC.visibility_of_element_located((By.TAG_NAME, "app-card-input"))
+    )
+    print(" - Блок ввода карты найден")
+    sleep(1)  # Пауза для визуального отслеживания
 
-        tariff_blocks = WebDriverWait(driver, 10).until(
-            EC.presence_of_all_elements_located((
-                By.CSS_SELECTOR, 
-                "app-subscription-pay-tariffs div.tariff"
-            ))
-        )
-        sleep(2)
+    # 15) Вводим номер карты
+    print("Шаг 15: Вводим номер карты")
+    card_number_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-number input")
+    card_number_input.send_keys("4111111111111111")
+    print(" - Номер карты введен")
+    sleep(1)  # Пауза для визуального отслеживания
 
-        # Проверяем заголовок
-        print("Проверяем заголовок")
-        title_span = subscription_pay.find_element(
-            By.XPATH,
-            ".//span[contains(text(), 'Лекции Интроверта доступны по подписке')]"
-        )
-        print(f" - Заголовок найден: '{title_span.text}'")
+    # 16) Вводим срок действия карты
+    print("Шаг 16: Вводим срок действия карты")
+    date_input = card_input_block.find_element(By.CSS_SELECTOR, ".date-number input")
+    date_input.send_keys("1234")
+    print(" - Срок действия введен")
+    sleep(1)  # Пауза для визуального отслеживания
 
-        # 13) Кликаем на второй тариф (3 месяца)
-        print("Шаг 13: Кликаем на второй тариф (3 месяца)")
-        try:
-            second_tariff = tariff_blocks[1]  # Второй тариф (индекс 1)
-            second_tariff.click()
-            print(" - Клик по второму тарифу выполнен")
-            sleep(2)  # Даем время для применения изменений
-            
-        except Exception as e:
-            print(f"\033[31mОшибка при проверке переключения тарифов: {str(e)}\033[0m")
-            raise
+    # 17) Вводим CVV код
+    print("Шаг 17: Вводим CVV код")
+    cvv_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-cvv input")
+    cvv_input.send_keys("568")
+    print(" - CVV код введен")
+    sleep(1)  # Пауза для визуального отслеживания
 
-        # 14) Находим блок app-card-input внутри app-subscription-pay
-        print("Шаг 14: Находим блок ввода карты")
-        card_input_block = WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.TAG_NAME, "app-card-input"))
-        )
-        print(" - Блок ввода карты найден")
-        sleep(1)  # Пауза для визуального отслеживания
-
-        # 15) Вводим номер карты
-        print("Шаг 15: Вводим номер карты")
-        card_number_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-number input")
-        card_number_input.send_keys("4111111111111111")
-        print(" - Номер карты введен")
-        sleep(1)  # Пауза для визуального отслеживания
-
-        # 16) Вводим срок действия карты
-        print("Шаг 16: Вводим срок действия карты")
-        date_input = card_input_block.find_element(By.CSS_SELECTOR, ".date-number input")
-        date_input.send_keys("1234")
-        print(" - Срок действия введен")
-        sleep(1)  # Пауза для визуального отслеживания
-
-        # 17) Вводим CVV код
-        print("Шаг 17: Вводим CVV код")
-        cvv_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-cvv input")
-        cvv_input.send_keys("568")
-        print(" - CVV код введен")
-        sleep(1)  # Пауза для визуального отслеживания
-
-        # 18) Нажимаем кнопку "Подключить подписку"
-        print("Шаг 18: Нажимаем кнопку 'Подключить подписку'")
-        subscribe_button = WebDriverWait(driver, 10).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, ".bottom-container button"))
-        )
-        subscribe_button.click()
-        print(" - Кнопка 'Подключить подписку' нажата")
-        sleep(6)  # Ждем обработки платежа
+    # 18) Нажимаем кнопку "Подключить подписку"
+    print("Шаг 18: Нажимаем кнопку 'Подключить подписку'")
+    subscribe_button = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable((By.CSS_SELECTOR, ".bottom-container button"))
+    )
+    subscribe_button.click()
+    print(" - Кнопка 'Подключить подписку' нажата")
+    sleep(6)  # Ждем обработки платежа
 
                 # ПОКА ТУТ БАГ НА ПРОДЕ((( который пропустили, потому что мои тесты не были готовы( 
 
@@ -151,27 +145,20 @@ def test_subscription_from_sidebar(driver):
                 # print(" - Кнопка подтверждения нажата")
                 # sleep(1)
 
-        # 23) Ждем загрузки следующей модалки
-        print("Шаг 23: Ждем загрузки следующей модалки")
-        sleep(3)  # Даем время для загрузки следующего экрана
-        print(" - Следующая модалка загружена (предположительно)")
+    # 23) Ждем загрузки следующей модалки
+    print("Шаг 23: Ждем загрузки следующей модалки")
+    sleep(3)  # Даем время для загрузки следующего экрана
+    print(" - Следующая модалка загружена (предположительно)")
 
-        # 24) Запускаем пре-онбординг
-        print("Шаг 24: Запускаем пре-онбординг")
-        run_pre_onboarding(driver)
-        print(" - Пре-онбординг успешно пройден")
-        sleep(3)
+    # 24) Запускаем пре-онбординг
+    print("Шаг 24: Запускаем пре-онбординг")
+    run_pre_onboarding(driver)
+    print(" - Пре-онбординг успешно пройден")
+    sleep(3)
 
-        print("\033[42m\033[30m" + "="*40 + "\033[0m")
-        print("\033[42m\033[30m    ВСЕ ШАГИ УСПЕШНО ВЫПОЛНЕНЫ    \033[0m")
-        print("\033[42m\033[30m" + "="*40 + "\033[0m")
-
-    except Exception as e:
-        print(f"\033[31mОшибка: {str(e)}\033[0m")
-        raise
-    finally:
-        # Закрываем браузер после выполнения теста
-        driver.quit()
+    print("\033[42m\033[30m" + "="*40 + "\033[0m")
+    print("\033[42m\033[30m    ВСЕ ШАГИ УСПЕШНО ВЫПОЛНЕНЫ    \033[0m")
+    print("\033[42m\033[30m" + "="*40 + "\033[0m")
 
 if __name__ == "__main__":
     test_subscription_from_sidebar()
