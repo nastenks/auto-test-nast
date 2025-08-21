@@ -11,9 +11,9 @@ CARDS: Dict[str, Dict[str, object]] = {
     "MIR_3DS_OK": {"number": "2200000000000004", "scheme": "mir", "three_ds": True, "expected": "success", "token_expected": "success"},
 
     # Карты с 3‑D Secure — недостаточно средств
-    "VISA_3DS_INSUFFICIENT": {"number": "4012888888881881", "scheme": "visa", "three_ds": True, "expected": "insufficient", "token_expected": None},
-    "MC_3DS_INSUFFICIENT": {"number": "5105105105105100", "scheme": "mastercard", "three_ds": True, "expected": "insufficient", "token_expected": None},
-    "MIR_3DS_INSUFFICIENT": {"number": "2202202202202200", "scheme": "mir", "three_ds": True, "expected": "insufficient", "token_expected": None},
+    "VISA_3DS_no_money": {"number": "4012888888881881", "scheme": "visa", "three_ds": True, "expected": "insufficient", "token_expected": None},
+    "MC_3DS_no_money": {"number": "5105105105105100", "scheme": "mastercard", "three_ds": True, "expected": "insufficient", "token_expected": None},
+    "MIR_3DS_no_money": {"number": "2202202202202200", "scheme": "mir", "three_ds": True, "expected": "insufficient", "token_expected": None},
 
     # Карты без 3‑D Secure — успешная оплата
     "VISA_NO3DS_OK": {"number": "4000000000003055", "scheme": "visa", "three_ds": False, "expected": "success", "token_expected": "success"},
@@ -21,14 +21,14 @@ CARDS: Dict[str, Dict[str, object]] = {
     "MIR_NO3DS_OK": {"number": "2202000000003055", "scheme": "mir", "three_ds": False, "expected": "success", "token_expected": "success"},
 
     # Карты без 3‑D Secure — платеж 11руб успешен, но по токену недостаточно средств
-    "VISA_NO3DS_INSUFFICIENT": {"number": "4111111111111111", "scheme": "visa", "three_ds": False, "expected": "success", "token_expected": "insufficient"},
-    "MC_NO3DS_INSUFFICIENT": {"number": "5200828282828210", "scheme": "mastercard", "three_ds": False, "expected": "success", "token_expected": "insufficient"},
-    "MIR_NO3DS_INSUFFICIENT": {"number": "2200000022222222", "scheme": "mir", "three_ds": False, "expected": "success", "token_expected": "insufficient"},
+    "VISA_NO3DS_11rub": {"number": "4111111111111111", "scheme": "visa", "three_ds": False, "expected": "success", "token_expected": "insufficient"},
+    "MC_NO3DS_11rub": {"number": "5200828282828210", "scheme": "mastercard", "three_ds": False, "expected": "success", "token_expected": "insufficient"},
+    "MIR_NO3DS_11rub": {"number": "2200000022222222", "scheme": "mir", "three_ds": False, "expected": "success", "token_expected": "insufficient"},
 
     # Карты без 3‑D Secure — прямой отказ (недостаточно средств)
-    "VISA_NO3DS_FAIL": {"number": "4000056655665556", "scheme": "visa", "three_ds": False, "expected": "insufficient", "token_expected": None},
-    "MC_NO3DS_FAIL": {"number": "5404000000000043", "scheme": "mastercard", "three_ds": False, "expected": "insufficient", "token_expected": None},
-    "MIR_NO3DS_FAIL": {"number": "2203000000000043", "scheme": "mir", "three_ds": False, "expected": "insufficient", "token_expected": None},
+    "VISA_NO3DS_no_money": {"number": "4000056655665556", "scheme": "visa", "three_ds": False, "expected": "insufficient", "token_expected": None},
+    "MC_NO3DS_no_money": {"number": "5404000000000043", "scheme": "mastercard", "three_ds": False, "expected": "insufficient", "token_expected": None},
+    "MIR_NO3DS_no_money": {"number": "2203000000000043", "scheme": "mir", "three_ds": False, "expected": "insufficient", "token_expected": None},
 }
 
 

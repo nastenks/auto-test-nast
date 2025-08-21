@@ -70,3 +70,44 @@ def pytest_runtest_makereport(item, call):
                 print(f"[ERROR] Ошибка при сохранении скриншота: {e}")
 
             # Сохранение HTML страницы отключено по требованию
+
+
+def _print_section(terminalreporter, title, reports):
+    if not reports:
+        return
+    terminalreporter.write_line(f"\n=== {title} ===", bold=True)
+    status_map = {"skipped": "скипнули", "handled": "обработали"}
+    for rep in reports:
+        props = dict(getattr(rep, "user_properties", []) or [])
+        summary = props.get("summary")
+        terminalreporter.write_line(f"- {rep.nodeid}")
+        if not summary:
+            terminalreporter.write_line("  (нет данных summary; тест завершился до записи сводки)")
+            continue
+        purchased_at = summary.get("purchased_at")
+        if purchased_at:
+            terminalreporter.write_line(f"  Дата покупки (время теста): {purchased_at}")
+        tariff = summary.get("tariff", {})
+        card = summary.get("card", {})
+        promo = summary.get("promo")
+        onboarding = summary.get("onboarding", {})
+        quiz_choices = onboarding.get("quiz_choices") or []
+        choices_str = "; ".join([f"{c.get('slide')}: {c.get('answer')}" for c in quiz_choices]) if quiz_choices else "—"
+        terminalreporter.write_line(f"  Тариф: '{tariff.get('text')}' (index={tariff.get('index')})")
+        terminalreporter.write_line(f"  Карта: {card.get('key')} | {card.get('scheme')}")
+        terminalreporter.write_line(f"  Промокод: {promo or 'не использовался'}")
+        oprosnik = onboarding.get("oprosnik")
+        if oprosnik:
+            terminalreporter.write_line(f"  Опросник: {status_map.get(oprosnik, oprosnik)}")
+        terminalreporter.write_line(f"  Выборы в тестике: {choices_str}")
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    """
+    Выводит краткий отчет для успешно прошедших тестов на основе
+    записанного в тестах свойства record_property("summary", ...).
+    """
+    passed_reports = terminalreporter.stats.get("passed", [])
+    failed_reports = terminalreporter.stats.get("failed", [])
+    _print_section(terminalreporter, "SUMMARY FOR PASSED TESTS", passed_reports)
+    _print_section(terminalreporter, "SUMMARY FOR FAILED TESTS", failed_reports)

@@ -10,96 +10,96 @@ from helpers.login import login_via_topbar
 
 def test_login(browser):
     driver = browser
-    # 1-2. Открытие сайта
+    # Открытие сайта
     open_site(driver)
 
-    # 3-4. Куки
+    # Куки
     accept_cookies(driver)
 
-    # 5-10. Авторизация
+    # Авторизация
     login_via_topbar(driver, email="nastest@getnada.com", password="1111111")
 
-    # 11) Проверяем наличие баннера app-sammagonka-banner-main-page
-    print("Шаг 11: Ищем баннер app-sammagonka-banner-main-page")
+    # Проверяем наличие баннера app-sammagonka-banner-main-page
+    print("Ищем баннер app-sammagonka-banner-main-page")
     banner = driver.find_element(By.TAG_NAME, "app-sammagonka-banner-main-page")
     print("Баннер найден")
 
-    # 12) Находим div с классом text внутри баннера
-    print("Шаг 12: Ищем div с классом 'text' в баннере")
+    # Находим div с классом text внутри баннера
+    print("Ищем div с классом 'text' в баннере")
     text_div = banner.find_element(By.CSS_SELECTOR, "div.text")
     print("Div с текстом найден")
 
-    # 13) Проверяем наличие текста 'Инкогнито' в спане
-    print("Шаг 13: Проверяем наличие текста 'Инкогнито'")
+    # Проверяем наличие текста 'Инкогнито' в спане
+    print("Проверяем наличие текста 'Инкогнито'")
     incognito_span = text_div.find_element(By.XPATH, ".//span[contains(text(), 'Инкогнито')]")
     print(f"Найден текст: {incognito_span.text}")
 
-    # 14) Проверяем блок "Сейчас обсуждают"
-    print("Шаг 14: Проверяем блок 'Сейчас обсуждают'")
+    # Проверяем блок "Сейчас обсуждают"
+    print("Проверяем блок 'Сейчас обсуждают'")
     discussing_block = driver.find_element(By.TAG_NAME, "app-currently-discussing-banner")
     print("Блок 'Сейчас обсуждают' найден")
 
-    # 15) Находим div с классом slider внутри блока
-    print("Шаг 15: Ищем div.slider внутри блока")
+    # Находим div с классом slider внутри блока
+    print("Ищем div.slider внутри блока")
     slider_div = discussing_block.find_element(By.CSS_SELECTOR, "div.slider")
     print("Slider div найден")
 
-    # 16) Находим swiper-container внутри slider
-    print("Шаг 16: Ищем swiper-container")
+    # Находим swiper-container внутри slider
+    print("Ищем swiper-container")
     swiper_container = slider_div.find_element(By.CLASS_NAME, "swiper-container")
     print("Swiper container найден")
 
-    # 17) Проверяем что есть ровно 5 swiper-slide
-    print("Шаг 17: Проверяем количество swiper-slide элементов")
+    # Проверяем что есть ровно 5 swiper-slide
+    print("Проверяем количество swiper-slide элементов")
     slides = swiper_container.find_elements(By.CLASS_NAME, "swiper-slide")
     assert len(slides) == 5, f"Ожидалось 5 элементов, найдено {len(slides)}"
     print(f"Найдено {len(slides)} swiper-slide элементов (как и ожидалось)")
 
-    # 18) Проверяем наличие блока app-slider-summaries с атрибутом top-20-summaries
-    print("Шаг 18: Проверяем блок app-slider-summaries с category-type='top-20-summaries'")
+    # Проверяем наличие блока app-slider-summaries с атрибутом top-20-summaries
+    print("Проверяем блок app-slider-summaries с category-type='top-20-summaries'")
     slider_summaries = driver.find_element(
         By.CSS_SELECTOR,
         "app-slider-summaries[ng-reflect-category-type='top-20-summaries']"
     )
     print("Блок app-slider-summaries (top-20-summaries) найден")
 
-    # 19) Проверяем наличие блока intensives-wrapper
-    print("Шаг 19: Проверяем блок intensives-wrapper")
+    # Проверяем наличие блока intensives-wrapper
+    print("Проверяем блок intensives-wrapper")
     intensives_wrapper = driver.find_element(By.CLASS_NAME, "intensives-wrapper")
     print("Блок intensives-wrapper найден")
 
-    # 20) Проверяем наличие блока app-success-story внутри intensives-wrapper
-    print("Шаг 20: Ищем блок app-success-story")
+    # Проверяем наличие блока app-success-story внутри intensives-wrapper
+    print("Ищем блок app-success-story")
     success_story = intensives_wrapper.find_element(By.TAG_NAME, "app-success-story")
     print("Блок app-success-story найден")
 
-    # 21) Проверяем наличие футера
-    print("Шаг 21: Проверяем наличие app-main-footer")
+    # Проверяем наличие футера
+    print("Проверяем наличие app-main-footer")
     footer = driver.find_element(By.TAG_NAME, "app-main-footer")
     print(" - Футер найден")
 
-    # 22) Проверяем наличие хедера
-    print("Шаг 22: Проверяем наличие app-header")
+    # Проверяем наличие хедера
+    print("Проверяем наличие app-header")
     header = driver.find_element(By.TAG_NAME, "app-header")
     print(" - Хедер найден")
 
-    # 23) Проверяем лого в хедере
-    print("Шаг 23: Ищем app-logo в хедере")
+    # Проверяем лого в хедере
+    print("Ищем app-logo в хедере")
     logo = header.find_element(By.TAG_NAME, "app-logo")
     print(" - Логотип найден")
 
-    # 24) Проверяем навигацию в хедере
-    print("Шаг 24: Ищем app-header-navigation")
+    # Проверяем навигацию в хедере
+    print("Ищем app-header-navigation")
     header_nav = header.find_element(By.TAG_NAME, "app-header-navigation")
     print(" - Навигация найдена")
 
-    # 25) Проверяем desktop-menu
-    print("Шаг 25: Ищем desktop-menu в навигации")
+    # Проверяем desktop-menu
+    print("Ищем desktop-menu в навигации")
     desktop_menu = header_nav.find_element(By.CSS_SELECTOR, "div.desktop-menu")
     print(" - Меню desktop найдено")
 
-    # 26) Проверяем элементы в desktop-menu
-    print("Шаг 26: Проверяем элементы в меню")
+    # Проверяем элементы в desktop-menu
+    print("Проверяем элементы в меню")
 
     # Центр уведомлений
     notification_center = desktop_menu.find_element(By.TAG_NAME, "app-notification-center")
@@ -113,8 +113,8 @@ def test_login(browser):
     login_button = desktop_menu.find_element(By.CSS_SELECTOR, "app-button.login-button-big.loaded.size-l.ng-star-inserted")
     print("   - Кнопка входа найдена")
 
-    # 27) Проверяем боковое меню и его пункты
-    print("Шаг 27: Проверяем боковое меню")
+    # Проверяем боковое меню и его пункты
+    print("Проверяем боковое меню")
     sidebar_menu = WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.TAG_NAME, "app-side-menu"))
     )

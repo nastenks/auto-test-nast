@@ -11,7 +11,7 @@ def check_video_block(driver):
     try:
         print("=== Начинаем проверку видео-блока ===")
         
-        # 1. Находим основной блок с видео
+        # Находим основной блок с видео
         video_block = WebDriverWait(driver, 30).until(
             EC.presence_of_element_located((By.CLASS_NAME, "video-format"))
         )
@@ -22,17 +22,17 @@ def check_video_block(driver):
         except Exception:
             pass
         
-        # 2. Проверяем внутренние блоки
+        # Проверяем внутренние блоки
         right_margin_block = video_block.find_element(By.CLASS_NAME, "video-format-right-margin")
         padding_block = video_block.find_element(By.CLASS_NAME, "video-format-padding")
         print("Внутренние блоки найдены")
         
-        # 3. Проверяем кнопку (должна быть неактивна)
+        # Проверяем кнопку (должна быть неактивна)
         button = padding_block.find_element(By.CSS_SELECTOR, "button.afi-button")
         assert "state-disabled" in button.get_attribute("class"), "Кнопка должна быть неактивной до просмотра видео"
         print("Кнопка неактивна (корректно)")
         
-        # 4. Проверяем iframe: ждём появления и видимости
+        # Проверяем iframe: ждём появления и видимости
         iframe = WebDriverWait(driver, 30).until(
             EC.visibility_of_element_located((By.CSS_SELECTOR, "iframe#kinescopeVideo"))
         )
@@ -57,7 +57,7 @@ def check_video_block(driver):
         assert "kinescope.io" in iframe.get_attribute("src"), "Некорректный src у iframe"
         print("Параметры iframe проверены")
         
-        # 5. Проверяем видео-плеер
+        # Проверяем видео-плеер
         video_player = video_block.find_element(By.CSS_SELECTOR, "div.kin-pl-wt29st video")
         
         # Проверяем атрибуты видео
@@ -66,7 +66,7 @@ def check_video_block(driver):
         assert video_player.get_attribute("preload") == "metadata", "Должен быть preload=metadata"
         print("Параметры видео проверены")
         
-        # 6. Проверяем элементы управления
+        # Проверяем элементы управления
         controls = video_block.find_element(By.CSS_SELECTOR, "div.kin-pl-1w9gvel")
         
         # Проверка скорости (должна быть 1x)
@@ -82,21 +82,21 @@ def check_video_block(driver):
         assert "muted" in video_player.get_attribute("class") or video_player.get_attribute("muted") == "true", "Звук должен быть выключен"
         print("Элементы управления проверены")
         
-        # 7. Ждем 50 секунд (имитация просмотра видео)
+        # Ждем 50 секунд (имитация просмотра видео)
         print("Ожидаем 50 секунд...")
         sleep(50)
         
-        # 8. Проверяем, что кнопка стала активной
+        # Проверяем, что кнопка стала активной
         button = padding_block.find_element(By.CSS_SELECTOR, "button.afi-button")
         assert "state-default" in button.get_attribute("class"), "Кнопка должна стать активной после просмотра"
         print("Кнопка активна (корректно)")
         
-        # 9. Нажимаем кнопку "Продолжить"
+        # Нажимаем кнопку "Продолжить"
         button.click()
         print("Нажата кнопка 'Продолжить'")
         sleep(1)
         
-        # 10. Проверяем, что iframe исчез
+        # Проверяем, что iframe исчез
         WebDriverWait(driver, 10).until(
             EC.invisibility_of_element_located((By.CSS_SELECTOR, "iframe#kinescopeVideo"))
         )
