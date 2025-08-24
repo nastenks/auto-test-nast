@@ -86,7 +86,15 @@ def _print_section(terminalreporter, title, reports):
             continue
         purchased_at = summary.get("purchased_at")
         if purchased_at:
-            terminalreporter.write_line(f"  Дата покупки (время теста): {purchased_at}")
+            terminalreporter.write_line(f"  Дата покупки: {purchased_at}")
+        user = summary.get("user", {})
+        email = user.get("email")
+        if email:
+            terminalreporter.write_line(f"  Email пользователя: {email}")
+        subscription = summary.get("subscription", {})
+        sub_status = subscription.get("status")
+        if sub_status:
+            terminalreporter.write_line(f"  Статус подписки: {sub_status}")
         tariff = summary.get("tariff", {})
         card = summary.get("card", {})
         promo = summary.get("promo")

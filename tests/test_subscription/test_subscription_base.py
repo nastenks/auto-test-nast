@@ -28,7 +28,7 @@ def test_subscription_base(browser, card_key, tariff_seed, record_property):
     accept_cookies(driver)
 
     # Регистрация
-    register_via_sidebar(driver)
+    email = register_via_sidebar(driver)
 
     # ===== TEMPORARY STEP: ensure finances module opens after registration =====
     # Пытаемся дождаться открытия модуля финансов до 15 секунд
@@ -153,16 +153,15 @@ def test_subscription_base(browser, card_key, tariff_seed, record_property):
             print(f"Ошибка при проверке статуса подписки: {e}")
             return False
 
-    # Проверяем статус подписки в профиле 
-    subscription_active = check_subscription_status_in_profile(subscription_info)
+    # Проверяем статус подписки в профиле с учётом ожидаемого результата по токену
+    subscription_active, subscription_status = check_subscription_status_in_profile(
+        subscription_info, token_expected=card.get("token_expected")
+    )
 
     if subscription_active:
         print("\n=== ПОДПИСКА УСПЕШНО АКТИВИРОВАНА И ПРОВЕРЕНА! ===")
     else:
         print("\n=== ПОДПИСКА НЕ АКТИВНА ИЛИ ОШИБКА ПРИ ПРОВЕРКЕ ===")
-        # Можно добавить скриншот для отладки
-        driver.save_screenshot("subscription_error.png")
-        print(" - Скриншот сохранен: subscription_error.png")
 
     # Итоговую сводку печатаем централизованно в pytest_terminal_summary (см. tests/conftest.py)
 
@@ -171,10 +170,13 @@ def test_subscription_base(browser, card_key, tariff_seed, record_property):
     print("ТЕСТ ЗАВЕРШЕН! Проверена покупка подписки и весь onboarding процесс.")
     print("="*60)
 
+    # Статус подписки уже определён функцией проверки
     # Запишем сводку в user_properties для отчёта в конце прогона
     try:
         purchased_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         summary = {
+            "user": {"email": email},
+            "subscription": {"status": subscription_status},
             "tariff": {"index": idx, "text": text},
             "card": {"key": card_key, "scheme": card.get("scheme")},
             "promo": None,
