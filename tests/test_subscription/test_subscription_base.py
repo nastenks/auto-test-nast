@@ -14,6 +14,8 @@ from tests.data.cards import get_card, keys
 from helpers.finances.tariffs_ru import select_random_tariff
 from helpers.onboarding.onboarding import run_onboarding_flow
 from helpers.finances.check_subscription_status_in_profile import check_subscription_status_in_profile
+from helpers.navigation import go_to_profile
+from helpers.reporting.summary import build_and_record_summary
 
 
 @pytest.mark.parametrize("card_key", keys(), ids=lambda k: k)
@@ -96,19 +98,7 @@ def test_subscription_base(browser, card_key, tariff_seed, record_property):
     # ===== ПЕРЕХОД В ПРОФИЛЬ И ПРОВЕРКА ПОДПИСКИ =====
 
     print("\n=== Переходим в профиль для проверки подписки ===")
-
-    # Находим и кликаем на кнопку "Профиль" в меню
-    profile_link = WebDriverWait(driver, 15).until(
-        EC.element_to_be_clickable((By.XPATH, "//a[@href='/profile']//span[contains(text(), 'Профиль')]"))
-    )
-    print(" - Найдена кнопка 'Профиль'")
-    profile_link.click()
-    print(" - Переходим в профиль")
-
-    # Ждем загрузки страницы профиля
-    WebDriverWait(driver, 15).until(
-        EC.visibility_of_element_located((By.TAG_NAME, "app-profile-page"))
-    )
+    go_to_profile(driver)
     print(" - Страница профиля загружена")
 
     # Ждем появления блока с информацией о подписке
@@ -117,41 +107,7 @@ def test_subscription_base(browser, card_key, tariff_seed, record_property):
     )
     print(" - Блок информации о подписке отображен")
 
-    # Проверяем, что подписка активна
-    def check_subscription_status():
-        try:
-            # Проверяем статус "Активная"
-            status_element = subscription_info.find_element(By.XPATH, 
-                ".//span[@data-translate-id='firebase-ru/PROFILE/PROFILE_SUBSCRIPTIONS_STATUS_INFO/CENTRAL_BLOCK/STATUS/ACTIVE']")
-            status_text = status_element.text.strip()
-            assert status_text == "Активная", f"Статус подписки: ожидалось 'Активная', получено '{status_text}'"
-            print(" - Статус подписки: Активная ✓")
-            
-            # Проверяем период подписки (например, "на 365 дней")
-            period_element = subscription_info.find_element(By.XPATH,
-                ".//span[@data-translate-id='firebase-ru/PROFILE/PROFILE_SUBSCRIPTIONS_STATUS_INFO/CENTRAL_BLOCK/PERIOD/SUBSCRIPTION']")
-            period_text = period_element.text.strip()
-            assert "дней" in period_text or "день" in period_text, f"Период подписки не содержит ожидаемый текст: '{period_text}'"
-            print(f" - Период подписки: {period_text} ✓")
-            
-            # Проверяем цену (формат "XXX ₽/мес")
-            price_element = subscription_info.find_element(By.XPATH, ".//span[contains(text(), '₽/мес')]")
-            price_text = price_element.text.strip()
-            assert "₽/мес" in price_text, f"Цена подписки не в ожидаемом формате: '{price_text}'"
-            print(f" - Цена подписки: {price_text} ✓")
-            
-            # Проверяем дату окончания (формат "до DD.MM.YYYY")
-            end_date_element = subscription_info.find_element(By.XPATH,
-                ".//span[@data-translate-id='firebase-ru/PROFILE/PROFILE_SUBSCRIPTIONS_STATUS_INFO/CENTRAL_BLOCK/END_DATE']")
-            end_date_text = end_date_element.text.strip()
-            assert end_date_text.startswith("до ") and len(end_date_text) > 5, f"Дата окончания в неверном формате: '{end_date_text}'"
-            print(f" - Дата окончания: {end_date_text} ✓")
-            
-            return True
-            
-        except Exception as e:
-            print(f"Ошибка при проверке статуса подписки: {e}")
-            return False
+    # Проверяем, что подписка активна — проверка реализована в helpers.finances.check_subscription_status_in_profile
 
     # Проверяем статус подписки в профиле с учётом ожидаемого результата по токену
     subscription_active, subscription_status = check_subscription_status_in_profile(
@@ -173,16 +129,16 @@ def test_subscription_base(browser, card_key, tariff_seed, record_property):
     # Статус подписки уже определён функцией проверки
     # Запишем сводку в user_properties для отчёта в конце прогона
     try:
-        purchased_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        summary = {
-            "user": {"email": email},
-            "subscription": {"status": subscription_status},
-            "tariff": {"index": idx, "text": text},
-            "card": {"key": card_key, "scheme": card.get("scheme")},
-            "promo": None,
-            "onboarding": onboarding_info if isinstance(onboarding_info, dict) else {},
-            "purchased_at": purchased_at,
-        }
-        record_property("summary", summary)
+        build_and_record_summary(
+            record_property,
+            email=email,
+            subscription_status=subscription_status,
+            tariff_index=idx,
+            tariff_text=text,
+            card_key=card_key,
+            card_scheme=card.get("scheme"),
+            onboarding_info=onboarding_info,
+            promo=None,
+        )
     except Exception:
         pass
