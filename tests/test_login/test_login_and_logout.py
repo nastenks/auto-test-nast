@@ -12,55 +12,55 @@ from helpers.login import login_via_topbar
 
 def test_login_and_logout(browser):
     driver = browser
-    # 1-2. Открытие сайта
+    # Открытие сайта
     open_site(driver)
 
-    # 3-4. Куки
+    # Куки
     accept_cookies(driver)
 
-    # 5-10. Авторизация
+    # Авторизация
     login_via_topbar(driver, email="nastest@getnada.com", password="1111111")
 
-    # 11) Проверяем наличие баннера app-sammagonka-banner-main-page
-    print("Шаг 11: Ищем баннер app-sammagonka-banner-main-page")
+    # Проверяем наличие баннера app-sammagonka-banner-main-page
+    print("Ищем баннер app-sammagonka-banner-main-page")
     banner = driver.find_element(By.TAG_NAME, "app-sammagonka-banner-main-page")
     print("Баннер найден")
 
-    # 12) Находим div с классом text внутри баннера
-    print("Шаг 12: Ищем div с классом 'text' в баннере")
+    # Находим div с классом text внутри баннера
+    print("Ищем div с классом 'text' в баннере")
     text_div = banner.find_element(By.CSS_SELECTOR, "div.text")
     print("Div с текстом найден")
 
-    # 13) Проверяем наличие текста 'Инкогнито' в спане
-    print("Шаг 13: Проверяем наличие текста 'Инкогнито'")
+    # Проверяем наличие текста 'Инкогнито' в спане
+    print("Проверяем наличие текста 'Инкогнито'")
     incognito_span = text_div.find_element(By.XPATH, ".//span[contains(text(), 'Инкогнито')]")
     print(f"Найден текст: {incognito_span.text}")
 
-    # 14) Находим хедер
-    print("Шаг 14: Ищем app-header")
+    # Находим хедер
+    print("Ищем app-header")
     header = driver.find_element(By.TAG_NAME, "app-header")
     print(" - Хедер найден")
 
-    # 15) Находим кнопку выхода
-    print("Шаг 15: Ищем кнопку 'Выйти'")
+    # Находим кнопку выхода
+    print("Ищем кнопку 'Выйти'")
     logout_button = header.find_element(
         By.XPATH,
         "//app-button[contains(., 'Выйти')]"
     )
     print(" - Кнопка 'Выйти' найдена")
 
-    # 16) Кликаем на кнопку выхода
-    print("Шаг 16: Кликаем на 'Выйти'")
+    # Кликаем на кнопку выхода
+    print("Кликаем на 'Выйти'")
     logout_button.click()
     print(" - Клик выполнен")
     sleep(1)  # Пауза после действия
 
-    # 17) Ждем загрузки страницы
-    print("Шаг 17: Ожидаем загрузки страницы")
+    # Ждем загрузки страницы
+    print("Ожидаем загрузки страницы")
     wait_for_page_load(driver)
 
-    # 18) Проверяем отсутствие элементов после выхода
-    print("Шаг 18: Проверяем отсутствие элементов")
+    # Проверяем отсутствие элементов после выхода
+    print("Проверяем отсутствие элементов")
 
     # Проверяем отсутствие баннера
     try:
@@ -80,8 +80,8 @@ def test_login_and_logout(browser):
         except:
             print(f" - Пункт '{item}' не найден (ожидаемо)")
 
-    # 19) Проверяем кнопки в хедере
-    print("Шаг 19: Проверяем кнопки в хедере")
+    # Проверяем кнопки в хедере
+    print("Проверяем кнопки в хедере")
     try:
         header.find_element(By.XPATH, "//app-button[contains(., 'Выйти')]")
         print(" - ОШИБКА: Кнопка 'Выйти' все еще отображается")

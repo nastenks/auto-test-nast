@@ -42,20 +42,30 @@ def _get_next_button(driver, survey_modal=None):
 
 def _verify_heading(driver, survey_modal, expected_heading):
     """Проверяет заголовок опросника"""
-    print("Шаг 2: Проверяем заголовок опросника")
+    print("Проверяем заголовок опросника")
     try:
-        heading = _wait_for_visible(driver, (By.CSS_SELECTOR, ".heading-18 span"), parent=survey_modal)
-        assert heading.text == expected_heading, \
-            f"Неверный текст заголовка. Ожидалось: '{expected_heading}', получено: '{heading.text}'"
+        heading_el = _wait_for_visible(driver, (By.CSS_SELECTOR, ".heading-18 span"), parent=survey_modal)
+
+        # Явно дожидаемся нужного текста заголовка (иногда контент обновляется с задержкой)
+        def _text_matches(d):
+            try:
+                return heading_el.text == expected_heading
+            except Exception:
+                return False
+
+        WebDriverWait(survey_modal, 10).until(_text_matches)
+
+        assert heading_el.text == expected_heading, \
+            f"Неверный текст заголовка. Ожидалось: '{expected_heading}', получено: '{heading_el.text}'"
         print(f" - Заголовок верный: '{expected_heading}'")
-        return heading.text  # Возвращаем текст заголовка для последующей проверки
+        return heading_el.text  # Возвращаем текст заголовка для последующей проверки
     except Exception as e:
         print(f"Ошибка при проверке заголовка: {str(e)}")
         raise
 
 def _verify_answers_block(driver, survey_modal, expected_answers):
     """Проверяет блок с ответами"""
-    print("Шаг 3: Проверяем блок answers")
+    print("Проверяем блок answers")
     try:
         answers_block = _wait_for_visible(driver, (By.CLASS_NAME, "answers"), parent=survey_modal)
         answer_items = answers_block.find_elements(By.CLASS_NAME, "answer")
@@ -63,7 +73,7 @@ def _verify_answers_block(driver, survey_modal, expected_answers):
             f"Неверное количество вариантов ответа. Ожидалось: {len(expected_answers)}, получено: {len(answer_items)}"
         print(f" - Блок answers найден, {len(expected_answers)} вариантов ответа")
 
-        print("Шаг 4: Проверяем тексты ответов")
+        print("Проверяем тексты ответов")
         actual_answers = []
         for item in answer_items:
             try:
@@ -83,7 +93,7 @@ def _verify_answers_block(driver, survey_modal, expected_answers):
 
 def _verify_initial_button_state(driver, survey_modal):
     """Проверяет начальное состояние кнопки 'Далее'"""
-    print("Шаг 5: Проверяем что кнопка 'Далее' неактивна")
+    print("Проверяем что кнопка 'Далее' неактивна")
     try:
         next_button = _get_next_button(driver, survey_modal)
         assert "state-disabled" in next_button.get_attribute("class"), "Кнопка должна быть неактивной"
@@ -104,18 +114,18 @@ def _test_other_option(driver, survey_modal):
         # Получаем кнопку
         next_button = _get_next_button(driver, survey_modal)
         
-        # 1. Проверяем что кнопка неактивна при пустом поле
+        # Проверяем что кнопка неактивна при пустом поле
         assert "state-disabled" in next_button.get_attribute("class"), "Кнопка должна быть неактивной при пустом поле"
         print("   - Кнопка неактивна при пустом поле (корректно)")
         
-        # 2. Вводим 4 символа - кнопка должна оставаться неактивной
+        # Вводим 4 символа - кнопка должна оставаться неактивной
         text_area.send_keys("1234")
         sleep(0.5)
         assert "state-disabled" in next_button.get_attribute("class"), \
             f"Кнопка должна быть неактивной при вводе менее {MIN_OTHER_TEXT_LENGTH} символов"
         print(f"   - Кнопка осталась неактивной после ввода 4 символов (корректно)")
         
-        # 3. Вводим 5-й символ - кнопка должна стать активной
+        # Вводим 5-й символ - кнопка должна стать активной
         text_area.send_keys("5")
         sleep(0.5)
         assert "state-default" in next_button.get_attribute("class"), \
@@ -131,7 +141,7 @@ def _test_other_option(driver, survey_modal):
 
 def _test_all_answer_options(driver, survey_modal, answer_items, has_other_option):
     """Проверяет все варианты ответов по очереди"""
-    print("Шаг 6: Проверяем выбор вариантов")
+    print("Проверяем выбор вариантов")
     try:
         for i, answer in enumerate(answer_items):
             checkbox = answer.find_element(By.CSS_SELECTOR, "app-input-checkbox")
@@ -197,7 +207,7 @@ def _wait_for_modal_close(driver, current_heading):
 
 def _complete_survey_randomly(driver, survey_modal, answer_items, has_other_option, current_heading):
     """Завершает опрос, выбирая случайный вариант"""
-    print("Шаг 7: Выбираем случайный вариант для завершения")
+    print("Выбираем случайный вариант для завершения")
     try:
         selected_option = random.choice(answer_items)
         selected_option.find_element(By.CSS_SELECTOR, "app-input-checkbox").click()
@@ -211,13 +221,13 @@ def _complete_survey_randomly(driver, survey_modal, answer_items, has_other_opti
             print(f" - Ввели текст для варианта 'Другое': {random_text}")
             sleep(1)
         
-        print("Шаг 8: Нажимаем кнопку 'Далее'")
+        print("Нажимаем кнопку 'Далее'")
         next_button = _get_next_button(driver, survey_modal)
         assert "state-default" in next_button.get_attribute("class"), "Кнопка должна быть активной перед нажатием"
         next_button.click()
         print(f" - Кнопка '{NEXT_BUTTON_TEXT}' нажата")
         
-        print("Шаг 9: Ожидаем закрытия модалки")
+        print("Ожидаем закрытия модалки")
         if not _wait_for_modal_close(driver, current_heading):
             raise Exception("Не удалось подтвердить закрытие модалки опросника")
         print(" - Опросник закрыт")
@@ -238,25 +248,25 @@ def process_survey(driver, questionnaire_params):
         - has_other_option: bool, есть ли вариант "Другое" (по умолчанию False)
     """
     try:
-        # 1) Ждем появления модалки опросника
-        print(f"Шаг 1: Ожидаем появления модалки опросника")
+        # Ждем появления модалки опросника
+        print(f"Ожидаем появления модалки опросника")
         survey_modal = _wait_for_visible(driver, (By.TAG_NAME, COMMON_MODAL_TAG))
         print(" - Модалка опросника найдена")
 
-        # 2) Проверяем заголовок
+        # Проверяем заголовок
         current_heading = _verify_heading(driver, survey_modal, questionnaire_params['heading_text'])
 
-        # 3) Проверяем варианты ответов
+        # Проверяем варианты ответов
         answer_items = _verify_answers_block(driver, survey_modal, questionnaire_params['answers'])
 
-        # 4) Проверяем начальное состояние кнопки
+        # Проверяем начальное состояние кнопки
         _verify_initial_button_state(driver, survey_modal)
 
-        # 5) Проверяем все варианты ответов по очереди
+        # Проверяем все варианты ответов по очереди
         _test_all_answer_options(driver, survey_modal, answer_items, 
                               questionnaire_params.get('has_other_option', False))
 
-        # 6) Выбираем случайный вариант и завершаем опрос
+        # Выбираем случайный вариант и завершаем опрос
         _complete_survey_randomly(driver, survey_modal, answer_items, 
                                questionnaire_params.get('has_other_option', False),
                                current_heading)

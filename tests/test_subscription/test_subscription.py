@@ -15,21 +15,21 @@ from helpers.finances.tariffs_ru import select_random_tariff
 @pytest.mark.parametrize("card_key", keys(), ids=lambda k: k)
 def test_subscription_from_sidebar(browser, card_key, tariff_seed):
     driver = browser
-    # 1-2. Открытие сайта
+    # Открытие сайта
     open_site(driver)
     
-    # 3-4. Куки
+    # Куки
     accept_cookies(driver)
     
-    # 5-11. Регистрация
+    # Регистрация
     register_via_sidebar(driver)
 
     finance_module = WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located((By.TAG_NAME, "app-finances"))
     )
     
-    # 12) Проверяем блок подписки
-    print("Шаг 12: Проверяем блок app-subscription-pay")
+    # Проверяем блок подписки
+    print("Проверяем блок app-subscription-pay")
     subscription_pay = finance_module.find_element(By.TAG_NAME, "app-subscription-pay")
     print(" - Блок подписки найден")
 
@@ -43,14 +43,14 @@ def test_subscription_from_sidebar(browser, card_key, tariff_seed):
     )
     print(f" - Заголовок найден: '{title_span.text}'")
 
-    # 13) Выбираем случайный тариф
-    print("Шаг 13: Выбираем случайный тариф")
+    # Выбираем случайный тариф
+    print("Выбираем случайный тариф")
     selected = select_random_tariff(driver, seed=tariff_seed)
     print(f" - Выбран тариф: index={selected['index']}, text='{selected['text'].strip()}' (seed={tariff_seed})")
     sleep(2)
 
-    # 14) Находим блок app-card-input внутри app-subscription-pay
-    print("Шаг 14: Находим блок ввода карты")
+    # Находим блок app-card-input внутри app-subscription-pay
+    print("Находим блок ввода карты")
     card_input_block = WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located((By.TAG_NAME, "app-card-input"))
     )
@@ -61,29 +61,29 @@ def test_subscription_from_sidebar(browser, card_key, tariff_seed):
     card = get_card(card_key)
     print(f"Используем карту: {card_key} -> {card['number']}")
 
-    # 15) Вводим номер карты
-    print("Шаг 15: Вводим номер карты")
+    # Вводим номер карты
+    print("Вводим номер карты")
     card_number_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-number input")
     card_number_input.send_keys(card["number"])
     print(" - Номер карты введен")
     sleep(1)  # Пауза для визуального отслеживания
 
-    # 16) Вводим срок действия карты
-    print("Шаг 16: Вводим срок действия карты")
+    # Вводим срок действия карты
+    print("Вводим срок действия карты")
     date_input = card_input_block.find_element(By.CSS_SELECTOR, ".date-number input")
     date_input.send_keys("1234")
     print(" - Срок действия введен")
     sleep(1)  # Пауза для визуального отслеживания
 
-    # 17) Вводим CVV код
-    print("Шаг 17: Вводим CVV код")
+    # Вводим CVV код
+    print("Вводим CVV код")
     cvv_input = card_input_block.find_element(By.CSS_SELECTOR, ".card-cvv input")
     cvv_input.send_keys("568")
     print(" - CVV код введен")
     sleep(1)  # Пауза для визуального отслеживания
 
-    # 18) Нажимаем кнопку "Подключить подписку"
-    print("Шаг 18: Нажимаем кнопку 'Подключить подписку'")
+    # Нажимаем кнопку "Подключить подписку"
+    print("Нажимаем кнопку 'Подключить подписку'")
     subscribe_button = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable((By.CSS_SELECTOR, ".bottom-container button"))
     )
@@ -93,16 +93,16 @@ def test_subscription_from_sidebar(browser, card_key, tariff_seed):
 
                 # ПОКА ТУТ БАГ НА ПРОДЕ((( который пропустили, потому что мои тесты не были готовы( 
 
-                # # 19) Дожидаемся открытия модалки успешной оплаты
-                # print("Шаг 19: Проверяем модалку успешной оплаты")
+                # # Дожидаемся открытия модалки успешной оплаты
+                # print("Проверяем модалку успешной оплаты")
                 # success_modal = WebDriverWait(driver, 10).until(
                 #     EC.visibility_of_element_located((By.TAG_NAME, "app-subscription-pay-success"))
                 # )
                 # print(" - Модалка успешной оплаты отобразилась")
                 # sleep(1)
 
-                # # 20) Проверяем изображение успеха
-                # print("Шаг 20: Проверяем изображение успеха")
+                # # Проверяем изображение успеха
+                # print("Проверяем изображение успеха")
                 # success_image = success_modal.find_element(By.TAG_NAME, "img")
                 # assert success_image.get_attribute("alt") == "Success!", "Неверный alt у изображения"
                 # assert success_image.get_attribute("height") == "220", "Неверная высота изображения"
@@ -111,8 +111,8 @@ def test_subscription_from_sidebar(browser, card_key, tariff_seed):
                 # print(" - Изображение успеха проверено")
                 # sleep(1)
 
-                # # 21) Проверяем тексты в блоке subscription-pay-text
-                # print("Шаг 21: Проверяем тексты подтверждения")
+                # # Проверяем тексты в блоке subscription-pay-text
+                # print("Проверяем тексты подтверждения")
                 # text_block = success_modal.find_element(By.CLASS_NAME, "subscription-pay-text")
                 # spans = text_block.find_elements(By.TAG_NAME, "span")
                 
@@ -128,8 +128,8 @@ def test_subscription_from_sidebar(browser, card_key, tariff_seed):
                 # print(" - Все тексты подтверждения найдены")
                 # sleep(1)
 
-                # # 22) Нажимаем кнопку с атрибутом data-translate-id="firebase-ru/FINANCES/SUCCESS_MESSAGE/SUBSCRIPTION/BUTTON_TEXT"
-                # print("Шаг 22: Находим и нажимаем кнопку подтверждения (по data-translate-id)")
+                # # Нажимаем кнопку с атрибутом data-translate-id="firebase-ru/FINANCES/SUCCESS_MESSAGE/SUBSCRIPTION/BUTTON_TEXT"
+                # print("Находим и нажимаем кнопку подтверждения (по data-translate-id)")
                 # success_button = WebDriverWait(driver, 10).until(
                 #     EC.element_to_be_clickable((By.CSS_SELECTOR, 
                 #         '[data-translate-id="firebase-ru/FINANCES/SUCCESS_MESSAGE/SUBSCRIPTION/BUTTON_TEXT"]'))
@@ -140,13 +140,13 @@ def test_subscription_from_sidebar(browser, card_key, tariff_seed):
                 # print(" - Кнопка подтверждения нажата")
                 # sleep(1)
 
-    # 23) Ждем загрузки следующей модалки
-    print("Шаг 23: Ждем загрузки следующей модалки")
+    # Ждем загрузки следующей модалки
+    print("Ждем загрузки следующей модалки")
     sleep(3)  # Даем время для загрузки следующего экрана
     print(" - Следующая модалка загружена (предположительно)")
 
-    # 24) Запускаем пре-онбординг
-    print("Шаг 24: Запускаем пре-онбординг")
+    # Запускаем пре-онбординг
+    print("Запускаем пре-онбординг")
     run_pre_onboarding(driver)
     print(" - Пре-онбординг успешно пройден")
     sleep(3)
@@ -162,7 +162,7 @@ if __name__ == "__main__":
 # Проблема в том, что driver не передаётся в хук pytest_runtest_makereport, потому что ты используешь try-except в тесте, а не фикстуру pytest для обработки ошибок.
 
 # Как исправить?
-# 1. Убери try-except из теста
+# Убери try-except из теста
 # Pytest сам обрабатывает исключения, а try-except мешает хуку перехватить падение.
 
 # Было:

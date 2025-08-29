@@ -12,34 +12,34 @@ from helpers.utils import wait_for_page_load
 
 def test_sign_up_from_sidebar(browser):
     driver = browser
-    # 1-2. Открытие сайта
+    # Открытие сайта
     open_site(driver)
     
-    # 3-4. Куки
+    # Куки
     accept_cookies(driver)
     
-    # 5-11. Регистрация
+    # Регистрация
     register_via_sidebar(driver)
 
     finance_module = WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located((By.TAG_NAME, "app-finances"))
     )
     
-    # 12) Проверяем блок подписки
-    print("Шаг 12: Проверяем блок app-subscription-pay")
+    # Проверяем блок подписки
+    print("Проверяем блок app-subscription-pay")
     subscription_pay = finance_module.find_element(By.TAG_NAME, "app-subscription-pay")
     print(" - Блок подписки найден")
 
-    # 13) Проверяем заголовок
-    print("Шаг 13: Проверяем заголовок")
+    # Проверяем заголовок
+    print("Проверяем заголовок")
     title_span = subscription_pay.find_element(
         By.XPATH,
         ".//span[contains(text(), 'Лекции Интроверта доступны по подписке')]"
     )
     print(f" - Заголовок найден: '{title_span.text}'")
 
-    # 14) Проверяем преимущества подписки
-    print("Шаг 14: Проверяем блок преимуществ")
+    # Проверяем преимущества подписки
+    print("Проверяем блок преимуществ")
     advantages = subscription_pay.find_element(By.TAG_NAME, "app-subscription-pay-advantages")
     advantage_texts = [
         "Полный доступ к 2000+ лекциям",
@@ -51,8 +51,8 @@ def test_sign_up_from_sidebar(browser):
         advantage = advantages.find_element(By.XPATH, f".//span[contains(text(), '{text}')]")
         print(f" - Преимущество найдено: '{advantage.text}'")
 
-    # 15) Проверяем блок тарифов
-    print("Шаг 15: Проверяем блок тарифов")
+    # Проверяем блок тарифов
+    print("Проверяем блок тарифов")
     # Ждем появления контейнера с тарифами
     tariffs = WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.TAG_NAME, "app-subscription-pay-tariffs"))
@@ -77,8 +77,8 @@ def test_sign_up_from_sidebar(browser):
         print(" - Количество тарифов соответствует ожидаемому (3)")
     sleep(1)
 
-    # 16) Проверяем тексты тарифов
-    print("Шаг 16: Проверяем тексты тарифов")
+    # Проверяем тексты тарифов
+    print("Проверяем тексты тарифов")
     expected_tariffs = ["год", "3 месяца", "месяц"]
 
     for i, expected_text in enumerate(expected_tariffs):
@@ -96,8 +96,8 @@ def test_sign_up_from_sidebar(browser):
         else:
             print(f"\033[33mПредупреждение: тариф {i+1} ({expected_text}) отсутствует\033[0m")
 
-    # 17) Проверяем данные выбранного тарифа (годовой)
-    print("Шаг 17: Проверяем данные выбранного тарифа (годового)")
+    # Проверяем данные выбранного тарифа (годовой)
+    print("Проверяем данные выбранного тарифа (годового)")
     try:
         # Проверяем, что тариф отмечен как выбранный
         selected_tariff = tariffs.find_element(By.CSS_SELECTOR, "div.tariff.selected")
@@ -122,8 +122,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке выбранного тарифа: {str(e)}\033[0m")
         raise
 
-    # 18) Кликаем на второй тариф (3 месяца)
-    print("Шаг 18: Кликаем на второй тариф (3 месяца)")
+    # Кликаем на второй тариф (3 месяца)
+    print("Кликаем на второй тариф (3 месяца)")
     try:
         second_tariff = tariff_blocks[1]  # Второй тариф (индекс 1)
         second_tariff.click()
@@ -166,8 +166,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке переключения тарифов: {str(e)}\033[0m")
         raise
 
-    # 19) Кликаем на третий тариф (месячный) и проверяем его данные
-    print("Шаг 19: Кликаем на третий тариф (месячный) и проверяем его данные")
+    # Кликаем на третий тариф (месячный) и проверяем его данные
+    print("Кликаем на третий тариф (месячный) и проверяем его данные")
     try:
         third_tariff = tariff_blocks[2]  # Третий тариф (индекс 2)
         third_tariff.click()
@@ -210,8 +210,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке переключения на третий тариф: {str(e)}\033[0m")
         raise
 
-    # 20) Находим и кликаем кнопку закрытия модального окна
-    print("Шаг 20: Закрываем модальное окно регистрации")
+    # Находим и кликаем кнопку закрытия модального окна
+    print("Закрываем модальное окно регистрации")
     try:
         close_button = WebDriverWait(driver, 10).until(
             EC.element_to_be_clickable((
@@ -233,8 +233,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при закрытии модального окна: {str(e)}\033[0m")
         raise
 
-    # 21) Кликаем на элемент профиля в сайдбаре
-    print("Шаг 21: Переходим в профиль через сайдбар")
+    # Кликаем на элемент профиля в сайдбаре
+    print("Переходим в профиль через сайдбар")
     try:
         profile_button = WebDriverWait(driver, 10).until(
             EC.element_to_be_clickable((
@@ -254,8 +254,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при переходе в профиль: {str(e)}\033[0m")
         raise
 
-    # 22) Проверяем URL профиля
-    print("Шаг 22: Проверяем URL профиля")
+    # Проверяем URL профиля
+    print("Проверяем URL профиля")
     try:
         current_url = driver.current_url
         expected_url_part = "/profile"
@@ -269,8 +269,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке URL профиля: {str(e)}\033[0m")
         raise
 
-    # 23) Проверяем блок app-profile-card
-    print("Шаг 23: Проверяем блок app-profile-card")
+    # Проверяем блок app-profile-card
+    print("Проверяем блок app-profile-card")
     try:
         profile_card = WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.TAG_NAME, "app-profile-card"))
@@ -293,8 +293,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке карточки профиля: {str(e)}\033[0m")
         raise
 
-    # 24) Проверяем баннер app-sammagonka-banner-profile
-    print("Шаг 24: Проверяем баннер app-sammagonka-banner-profile")
+    # Проверяем баннер app-sammagonka-banner-profile
+    print("Проверяем баннер app-sammagonka-banner-profile")
     try:
         sammagonka_banner = WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.TAG_NAME, "app-sammagonka-banner-profile"))
@@ -308,8 +308,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке баннера sammagonka: {str(e)}\033[0m")
         raise
 
-    # 25) Проверяем баннер достижений
-    print("Шаг 25: Проверяем баннер достижений")
+    # Проверяем баннер достижений
+    print("Проверяем баннер достижений")
     try:
         achievements_banner = WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.TAG_NAME, "app-achievements-banner"))
@@ -323,8 +323,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке баннера достижений: {str(e)}\033[0m")
         raise
 
-    # 26) Проверяем swiper с достижениями
-    print("Шаг 26: Проверяем swiper с достижениями")
+    # Проверяем swiper с достижениями
+    print("Проверяем swiper с достижениями")
     try:
         swiper_container = achievements_banner.find_element(By.CSS_SELECTOR, ".swiper-container")
         print(" - Swiper-container найден")
@@ -341,8 +341,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке swiper: {str(e)}\033[0m")
         raise
 
-    # 27) Проверяем блок статуса подписки
-    print("Шаг 27: Проверяем блок статуса подписки")
+    # Проверяем блок статуса подписки
+    print("Проверяем блок статуса подписки")
     try:
         subscription_status = WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.TAG_NAME, "app-profile-subscription-status-info"))
@@ -359,8 +359,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке статуса подписки: {str(e)}\033[0m")
         raise
 
-    # 28) Проверяем кнопку оформления подписки
-    print("Шаг 28: Проверяем кнопку оформления подписки")
+    # Проверяем кнопку оформления подписки
+    print("Проверяем кнопку оформления подписки")
     try:
         subscribe_button = subscription_status.find_element(
             By.XPATH,
@@ -372,8 +372,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке кнопки подписки: {str(e)}\033[0m")
         raise
 
-    # 29) Проверяем карточку метрик обучения
-    print("Шаг 29: Проверяем карточку метрик обучения")
+    # Проверяем карточку метрик обучения
+    print("Проверяем карточку метрик обучения")
     try:
         training_metrics = WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.TAG_NAME, "app-profile-training-metrics-card"))
@@ -384,8 +384,8 @@ def test_sign_up_from_sidebar(browser):
         print(f"\033[31mОшибка при проверке метрик обучения: {str(e)}\033[0m")
         raise
 
-    # 30) Проверяем обзор активности
-    print("Шаг 30: Проверяем обзор активности")
+    # Проверяем обзор активности
+    print("Проверяем обзор активности")
     try:
         activity_overview = WebDriverWait(driver, 10).until(
             EC.presence_of_element_located((By.TAG_NAME, "app-profile-activity-overview"))

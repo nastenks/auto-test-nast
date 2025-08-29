@@ -57,7 +57,7 @@ def login_via_topbar(driver, email, password):
     sleep(1)
 
     # Ждем загрузки страницы после авторизации
-    print("Шаг 10: Ожидаем загрузки страницы после авторизации")
+    print("Ожидаем загрузки страницы после авторизации")
     wait_for_page_load(driver)
     sleep(1)
 
