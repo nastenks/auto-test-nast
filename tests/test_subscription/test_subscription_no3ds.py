@@ -1,6 +1,5 @@
 import pytest
 from time import sleep
-from datetime import datetime
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -16,7 +15,7 @@ from helpers.onboarding.onboarding import run_onboarding_flow
 from helpers.onboarding.success_modal import handle_success_modal
 from helpers.finances.check_subscription_status_in_profile import check_subscription_status_in_profile
 from helpers.navigation import go_to_profile
-from helpers.reporting.summary import build_and_record_summary
+from helpers.reporting.summary import write_test_summary
 
 
 @pytest.mark.parametrize("card_key", keys_no3ds_ok(), ids=lambda k: k)
@@ -76,19 +75,15 @@ def test_subscription_no3ds(browser, card_key, tariff_seed, record_property):
     print("ТЕСТ ЗАВЕРШЕН! Проверена покупка подписки и весь onboarding процесс.")
     print("="*60)
 
-    # Статус подписки уже определён функцией проверки
-    # Запишем сводку в user_properties для отчёта в конце прогона
-    try:
-        build_and_record_summary(
-            record_property,
-            email=email,
-            subscription_status=subscription_status,
-            tariff_index=idx,
-            tariff_text=text,
-            card_key=card_key,
-            card_scheme=card.get("scheme"),
-            onboarding_info=onboarding_info,
-            promo=None,
-        )
-    except Exception:
-        pass
+    # Запись сводки централизованной функцией (без падения теста при ошибке)
+    write_test_summary(
+        record_property,
+        email=email,
+        subscription_status=subscription_status,
+        tariff_index=idx,
+        tariff_text=text,
+        card_key=card_key,
+        card_scheme=card.get("scheme"),
+        onboarding_info=onboarding_info,
+        promo=None,
+    )

@@ -109,6 +109,34 @@ def _print_section(terminalreporter, title, reports):
             terminalreporter.write_line(f"  Опросник: {status_map.get(oprosnik, oprosnik)}")
         terminalreporter.write_line(f"  Выборы в тестике: {choices_str}")
 
+        # Детали тиндера
+        tinder_status = onboarding.get("tinder")
+        selected_themes = onboarding.get("selected_themes") or []
+        theme_goals = onboarding.get("theme_goals") or {}
+        liked_lectures = onboarding.get("liked_lectures") or []
+
+        # Определяем, на каком шаге скипнули
+        tinder_step_msg = None
+        if tinder_status == "skipped_immediately":
+            tinder_step_msg = "скипнут сразу на шаге выбора тем"
+        elif tinder_status == "partial":
+            tinder_step_msg = "прерван после выбора целей"
+
+        # Формируем строки
+        themes_str = ", ".join(selected_themes) if selected_themes else "—"
+        goals_pairs = []
+        for theme, goals in theme_goals.items():
+            goals_text = ", ".join(goals) if goals else "—"
+            goals_pairs.append(f"{theme}: {goals_text}")
+        goals_str = "; ".join(goals_pairs) if goals_pairs else "—"
+        liked_str = "; ".join(liked_lectures) if liked_lectures else "—"
+
+        if tinder_status:
+            terminalreporter.write_line(f"  Тиндер: {tinder_status}{(' (' + tinder_step_msg + ')') if tinder_step_msg else ''}")
+        terminalreporter.write_line(f"  Тиндер — выбранные темы: {themes_str}")
+        terminalreporter.write_line(f"  Тиндер — цели по темам: {goals_str}")
+        terminalreporter.write_line(f"  Тиндер — лайкнутые видео: {liked_str}")
+
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
     """

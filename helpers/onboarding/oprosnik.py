@@ -44,11 +44,21 @@ def _verify_heading(driver, survey_modal, expected_heading):
     """Проверяет заголовок опросника"""
     print("Проверяем заголовок опросника")
     try:
-        heading = _wait_for_visible(driver, (By.CSS_SELECTOR, ".heading-18 span"), parent=survey_modal)
-        assert heading.text == expected_heading, \
-            f"Неверный текст заголовка. Ожидалось: '{expected_heading}', получено: '{heading.text}'"
+        heading_el = _wait_for_visible(driver, (By.CSS_SELECTOR, ".heading-18 span"), parent=survey_modal)
+
+        # Явно дожидаемся нужного текста заголовка (иногда контент обновляется с задержкой)
+        def _text_matches(d):
+            try:
+                return heading_el.text == expected_heading
+            except Exception:
+                return False
+
+        WebDriverWait(survey_modal, 10).until(_text_matches)
+
+        assert heading_el.text == expected_heading, \
+            f"Неверный текст заголовка. Ожидалось: '{expected_heading}', получено: '{heading_el.text}'"
         print(f" - Заголовок верный: '{expected_heading}'")
-        return heading.text  # Возвращаем текст заголовка для последующей проверки
+        return heading_el.text  # Возвращаем текст заголовка для последующей проверки
     except Exception as e:
         print(f"Ошибка при проверке заголовка: {str(e)}")
         raise

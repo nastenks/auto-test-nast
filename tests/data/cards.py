@@ -48,3 +48,17 @@ def keys_no3ds_ok():
     Явно фильтруем по суффиксу, чтобы избежать случайного включения других карт.
     """
     return [k for k in CARDS.keys() if k.endswith("NO3DS_OK")]
+
+
+def keys_3ds_ok():
+    """
+    Возвращает только ключи карт с 3‑D Secure и успешной оплатой — *_3DS_OK.
+    """
+    return [k for k in CARDS.keys() if k.endswith("_3DS_OK")]
+
+
+def keys_no3ds_11rub():
+    """
+    Возвращает только ключи карт без 3‑D Secure для сценария 11 руб — *_NO3DS_11rub.
+    """
+    return [k for k in CARDS.keys() if k.endswith("_NO3DS_11rub")]
