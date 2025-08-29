@@ -40,3 +40,11 @@ def get_card(key: str) -> Dict[str, object]:
 
 def keys():
     return list(CARDS.keys())
+
+
+def keys_no3ds_ok():
+    """
+    Возвращает только ключи карт без 3‑D Secure с успешным сценарием — *_NO3DS_OK.
+    Явно фильтруем по суффиксу, чтобы избежать случайного включения других карт.
+    """
+    return [k for k in CARDS.keys() if k.endswith("NO3DS_OK")]
