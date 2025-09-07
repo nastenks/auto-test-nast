@@ -20,9 +20,6 @@ from helpers.reporting.summary import write_test_summary
 
 @pytest.mark.parametrize("card_key", keys_no3ds_11rub(), ids=lambda k: k)
 def test_subscription_11rub(browser, card_key, tariff_seed, record_property):
-    """
-    Базовый кейс покупки подписки без лишних проверок.
-    """
     driver = browser
 
     # Открываем сайт и принимаем куки
