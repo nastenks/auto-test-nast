@@ -9,10 +9,22 @@ on:
     - cron: '0 0 * * *'  # Ежедневный запуск в полночь
   workflow_dispatch:     # Ручной запуск
 
+# Разрешения и конкуррентность для GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      PYTHONPATH: ${{ github.workspace }}
     
     steps:
     - name: Checkout code
@@ -36,8 +48,6 @@ jobs:
         mkdir -p allure-results
         # Запускаем тесты
         pytest --alluredir=allure-results -v
-        # Генерируем отчет
-        allure generate allure-results -o allure-report --clean
 
     - name: Setup Allure
       run: |
@@ -52,9 +62,30 @@ jobs:
       run: |
         allure generate allure-results -o allure-report --clean
 
-    - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@v3
+    - name: Upload allure-results artifact
+      uses: actions/upload-artifact@v4
       with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./allure-report
-        keep_files: true  # Сохранять предыдущие отчеты
+        name: allure-results
+        path: allure-results
+
+    - name: Upload allure-report artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-report
+        path: allure-report
+
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ./allure-report
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
