@@ -4,6 +4,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
+import allure
+import json
 
 from helpers.browser_manager import open_site, accept_cookies
 from helpers.signup import register_via_sidebar
@@ -22,58 +24,85 @@ def test_subscription_3ds(browser, card_key, tariff_seed, record_property):
     driver = browser
 
     # Открываем сайт и принимаем куки
-    open_site(driver)
-    accept_cookies(driver)
+    with allure.step("Открываем сайт и принимаем куки"):
+        open_site(driver)
+        accept_cookies(driver)
 
     # Регистрация
-    email = register_via_sidebar(driver)
+    with allure.step("Проходим регистрацию через сайдбар"):
+        email = register_via_sidebar(driver)
 
     # Берём тестовую карту по ключу
-    card = get_card(card_key)
+    with allure.step(f"Берём тестовую карту по ключу: {card_key}"):
+        card = get_card(card_key)
 
     # Проходим оплату в фин. модуле 
-    pay_result = pay_in_finances_module(driver, card=card, tariff_seed=tariff_seed)
-    idx = pay_result["index"]
-    text = pay_result["text"]
+    with allure.step("Проходим оплату в финансовом модуле"):
+        pay_result = pay_in_finances_module(driver, card=card, tariff_seed=tariff_seed)
+        idx = pay_result["index"]
+        text = pay_result["text"]
 
     # ===== ОБРАБОТКА 3DS АУТЕНТИФИКАЦИИ =====
-    handle_3ds_authentication(driver)
+    with allure.step("Проходим 3DS аутентификацию"):
+        handle_3ds_authentication(driver)
 
     # ===== ОБРАБОТКА МОДАЛКИ УСПЕХА =====
-    handle_success_modal(driver, idx)
+    with allure.step("Обрабатываем модалку успешной оплаты"):
+        handle_success_modal(driver, idx)
 
     # Онбординг-флоу
-    onboarding_info = run_onboarding_flow(driver)
+    with allure.step("Проходим онбординг-флоу"):
+        onboarding_info = run_onboarding_flow(driver)
     
     # ===== ПЕРЕХОД В ПРОФИЛЬ И ПРОВЕРКА ПОДПИСКИ =====
-    print("\n=== Переходим в профиль для проверки подписки ===")
-    go_to_profile(driver)
+    with allure.step("Переходим в профиль и дожидаемся блока статуса подписки"):
+        print("\n=== Переходим в профиль для проверки подписки ===")
+        go_to_profile(driver)
+        subscription_info = WebDriverWait(driver, 15).until(
+            EC.visibility_of_element_located((By.TAG_NAME, "app-profile-subscription-status-info"))
+        )
     
-    subscription_info = WebDriverWait(driver, 15).until(
-        EC.visibility_of_element_located((By.TAG_NAME, "app-profile-subscription-status-info"))
-    )
-    
-    subscription_active, subscription_status = check_subscription_active(subscription_info)
+    with allure.step("Проверяем статус подписки в профиле"):
+        subscription_active, subscription_status = check_subscription_active(subscription_info)
 
-    if subscription_active:
-        print("\n=== ПОДПИСКА УСПЕШНО АКТИВИРОВАНА И ПРОВЕРЕНА! ===")
-    else:
-        print("\n=== ПОДПИСКА НЕ АКТИВНА ИЛИ ОШИБКА ПРИ ПРОВЕРКЕ ===")
+    with allure.step("Результат проверки подписки"):
+        if subscription_active:
+            print("\n=== ПОДПИСКА УСПЕШНО АКТИВИРОВАНА И ПРОВЕРЕНА! ===")
+        else:
+            print("\n=== ПОДПИСКА НЕ АКТИВНА ИЛИ ОШИБКА ПРИ ПРОВЕРКЕ ===")
 
     # Финальное сообщение
-    print("\n" + "="*60)
-    print("ТЕСТ ЗАВЕРШЕН! Проверена покупка подписки и весь onboarding процесс.")
-    print("="*60)
+    with allure.step("Финальное сообщение"):
+        print("\n" + "="*60)
+        print("ТЕСТ ЗАВЕРШЕН! Проверена покупка подписки и весь onboarding процесс.")
+        print("="*60)
 
     # Запись сводки
-    write_test_summary(
-        record_property,
-        email=email,
-        subscription_status=subscription_status,
-        tariff_index=idx,
-        tariff_text=text,
-        card_key=card_key,
-        card_scheme=card.get("scheme"),
-        onboarding_info=onboarding_info,
-        promo=None,
-    )
+    with allure.step("Записываем сводку теста в Allure"):
+        # Прикрепляем сводку в Allure как JSON
+        summary = {
+            "user": {"email": email},
+            "subscription": {"status": subscription_status},
+            "tariff": {"index": idx, "text": text},
+            "card": {"key": card_key, "scheme": card.get("scheme")},
+            "promo": None,
+            "onboarding": onboarding_info if isinstance(onboarding_info, dict) else {},
+        }
+        allure.attach(
+            json.dumps(summary, ensure_ascii=False, indent=2),
+            name="Test summary",
+            attachment_type=allure.attachment_type.JSON,
+        )
+
+        # И продолжаем писать сводку в pytest properties (как и раньше)
+        write_test_summary(
+            record_property,
+            email=email,
+            subscription_status=subscription_status,
+            tariff_index=idx,
+            tariff_text=text,
+            card_key=card_key,
+            card_scheme=card.get("scheme"),
+            onboarding_info=onboarding_info,
+            promo=None,
+        )
