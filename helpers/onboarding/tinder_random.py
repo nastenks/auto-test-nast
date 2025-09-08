@@ -181,14 +181,24 @@ def handle_tinder_onboarding(driver):
         print(" - Решено пропустить тиндер после выбора целей")
         # Открываем модалку подтверждения отмены: сперва закроем модалку тиндера
         try:
-            tinder_modal = WebDriverWait(driver, 15).until(
-                EC.visibility_of_element_located((By.TAG_NAME, "app-onboarding-tinder"))
+            # Кнопка закрытия размещена в верхнем баре сайд-панели, вне app-onboarding-tinder
+            close_container = WebDriverWait(driver, 10).until(
+                EC.presence_of_element_located((By.CSS_SELECTOR, "app-button.close-button"))
             )
-            # Ищем кнопку закрытия в контексте модалки тиндера, как в tinder_skip.py
-            close_button = WebDriverWait(tinder_modal, 10).until(
-                lambda m: m.find_element(By.CSS_SELECTOR, "app-button.close-button")
-            )
-            close_button.click()
+            # Внутри app-button находим реальную кнопку
+            inner_btn = close_container.find_element(By.CSS_SELECTOR, "button.afi-button")
+            try:
+                driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", inner_btn)
+            except Exception:
+                pass
+            try:
+                inner_btn.click()
+            except Exception:
+                try:
+                    from selenium.webdriver.common.action_chains import ActionChains
+                    ActionChains(driver).move_to_element(inner_btn).click().perform()
+                except Exception:
+                    driver.execute_script("arguments[0].click();", inner_btn)
             print(" - Модалка тиндера закрыта (для вызова подтверждения)")
             sleep(1)
         except Exception as e:
@@ -513,11 +523,26 @@ def handle_tinder_cancel_modal(driver):
     )
     print(" - Изображение модалки отмены проверено")
 
-    # Закрываем модалку подтверждения отмены
-    close_button = WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable((By.CSS_SELECTOR, "app-button.close-button"))
-    )
-    close_button.click()
+    # Закрываем модалку подтверждения отмены (кликаем по внутренней кнопке)
+    try:
+        close_container = WebDriverWait(cancel_modal, 10).until(
+            lambda m: m.find_element(By.CSS_SELECTOR, "app-button.close-button")
+        )
+        inner_btn = close_container.find_element(By.CSS_SELECTOR, "button.afi-button")
+        try:
+            driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", inner_btn)
+        except Exception:
+            pass
+        try:
+            inner_btn.click()
+        except Exception:
+            from selenium.webdriver.common.action_chains import ActionChains
+            try:
+                ActionChains(driver).move_to_element(inner_btn).click().perform()
+            except Exception:
+                driver.execute_script("arguments[0].click();", inner_btn)
+    except Exception as e:
+        print(f" - Не удалось кликнуть по кнопке закрытия модалки отмены: {e}")
     print(" - Модалка подтверждения отмены закрыта")
     sleep(2)
 
