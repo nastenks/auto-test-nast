@@ -3,10 +3,24 @@ from selenium import webdriver
 import datetime
 import os
 import re
+import platform
+import sys
+import allure
+import selenium
+from selenium.webdriver.chrome.options import Options
 
 @pytest.fixture
 def browser():
-    driver = webdriver.Chrome()  # или другой браузер
+    # Настройки браузера: в CI используем headless
+    options = Options()
+    if os.getenv("CI") == "true":
+        # Современный headless-режим
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--window-size=1920,1080")
+
+    driver = webdriver.Chrome(options=options)  # или другой браузер
     yield driver
     # Этот код выполнится после завершения теста
     driver.quit()
@@ -68,6 +82,16 @@ def pytest_runtest_makereport(item, call):
                     print(f"[WARN] Не удалось сохранить скриншот по пути: {screenshot_path}")
             except Exception as e:
                 print(f"[ERROR] Ошибка при сохранении скриншота: {e}")
+
+            # Также прикладываем скрин в Allure
+            try:
+                allure.attach(
+                    browser.get_screenshot_as_png(),
+                    name="screenshot",
+                    attachment_type=allure.attachment_type.PNG,
+                )
+            except Exception as e:
+                print(f"[ERROR] Ошибка при прикреплении скриншота в Allure: {e}")
 
             # Сохранение HTML страницы отключено по требованию
 
@@ -147,3 +171,22 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     failed_reports = terminalreporter.stats.get("failed", [])
     _print_section(terminalreporter, "SUMMARY FOR PASSED TESTS", passed_reports)
     _print_section(terminalreporter, "SUMMARY FOR FAILED TESTS", failed_reports)
+
+
+# Автоматически записываем environment.properties для Allure
+@pytest.fixture(scope="session", autouse=True)
+def allure_env(request):
+    alluredir = request.config.getoption("--alluredir") or "allure-results"
+    os.makedirs(alluredir, exist_ok=True)
+    props_path = os.path.join(alluredir, "environment.properties")
+
+    try:
+        with open(props_path, "w") as f:
+            f.write(f"Python={sys.version.split()[0]}\n")
+            f.write(f"Platform={platform.platform()}\n")
+            f.write(f"Selenium={getattr(selenium, '__version__', 'unknown')}\n")
+            f.write(f"Browser={'Chrome Headless' if os.getenv('CI') == 'true' else 'Chrome'}\n")
+    except Exception as e:
+        print(f"[WARN] Не удалось записать Allure environment.properties: {e}")
+
+    yield
