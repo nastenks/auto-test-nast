@@ -38,7 +38,7 @@ def test_subscription_no3ds(browser, card_key, tariff_seed, record_property):
     text = pay_result["text"]
 
     # ===== ОБРАБОТКА МОДАЛКИ УСПЕХА =====
-    # handle_success_modal(driver, idx)
+    handle_success_modal(driver, idx)
 
     # Онбординг-флоу
     onboarding_info = run_onboarding_flow(driver)
